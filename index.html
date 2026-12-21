@@ -121,6 +121,14 @@ h1{margin:0;font-weight:900;font-size:clamp(44px,11vw,96px);line-height:1.05;col
 .st th,.st td{padding:10px 6px;border-bottom:2px dashed #d9cdb5;text-align:end}
 .st th:first-child,.st td:first-child{text-align:start;font-weight:900}
 .st td{font-weight:900;font-variant-numeric:tabular-nums;font-size:22px}
+.hk{justify-content:flex-start;margin:0 0 8px}.hk button[aria-pressed=true]{background:var(--ink);color:var(--white)}
+.hrs{position:relative;display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;align-items:end;height:150px;padding-top:22px;border-bottom:2px solid var(--ink)}
+.hrs i{position:relative;display:block;background:var(--red);border-radius:4px 4px 0 0;min-height:2px;cursor:default}
+.hrs i.lo{background:#f2a39c}.hrs i:hover{background:#9e1f16}
+.hrs i b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:13px;font-weight:900;white-space:nowrap;margin-bottom:2px}
+.hx{display:flex;justify-content:space-between;font-size:13px;color:#6b6257;margin-top:4px}
+.hn{font-size:14px;color:#6b6257;margin:6px 0 14px;min-height:1.4em}
+#hrTip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--white);font-size:14px;font-weight:700;padding:4px 10px;border-radius:8px;display:none;white-space:nowrap}
 .sh{margin:4px 0 6px;font-size:18px;font-weight:900;text-align:start}
 #stSearch{width:100%;font:16px "Noto Sans TC",sans-serif;padding:8px 12px;border:3px solid var(--ink);border-radius:10px;background:var(--white);color:var(--ink)}
 .stc{overflow-y:auto;display:block}.pscroll{margin-top:6px}.st th,.pt td:last-child{white-space:nowrap}
@@ -174,6 +182,7 @@ h1{margin:0;font-weight:900;font-size:clamp(44px,11vw,96px);line-height:1.05;col
 <div id="toast"></div>
 <button id="muteBtn" type="button" aria-pressed="false">聲音：開</button>
 <div id="flash"></div>
+<div id="hrTip"></div>
 
 <section id="board" class="layer" hidden>
   <div class="card lb">
@@ -193,6 +202,11 @@ h1{margin:0;font-weight:900;font-size:clamp(44px,11vw,96px);line-height:1.05;col
     <h2>後台數據</h2>
     <table class="st"><thead><tr><th></th><th>今天</th><th>7 天</th><th>全部</th></tr></thead><tbody id="stBody"></tbody></table>
     <p id="stNote">讀取中…</p>
+    <h3 class="sh">各時段大約幾人來玩</h3>
+    <div class="tabs hk"><button id="hkStart" type="button" aria-pressed="true">開始玩</button><button id="hkView" type="button" aria-pressed="false">瀏覽</button></div>
+    <div id="hrs" class="hrs" role="img" aria-label="各小時平均人次長條圖"></div>
+    <div class="hx"><span>0 點</span><span>6 點</span><span>12 點</span><span>18 點</span><span>23 點</span></div>
+    <p id="hrNote" class="hn"></p>
     <h3 class="sh">每個名字（同名合併）</h3>
     <input id="stSearch" type="search" placeholder="搜尋名字" autocomplete="off">
     <div class="pscroll"><table class="st pt"><thead><tr><th>名字</th><th>局數</th><th>最高</th><th>平均</th><th>最近</th></tr></thead><tbody id="stPlayers"></tbody></table></div>
@@ -815,6 +829,8 @@ function api(path, opt = {}){
     .then(r => { if(!r.ok) throw new Error(r.status); return r.status === 201 || r.status === 204 ? null : r.json(); })
     .finally(() => clearTimeout(t));
 }
+async function apiAll(path){ // Supabase 一次最多回 1000 筆，分頁抓完
+  const out = []; for(let off = 0; off < 50000; off += 1000){ const rows = await api(path + '&limit=1000&offset=' + off); out.push(...rows); if(rows.length < 1000) break; } return out; }
 let loadingBoard = null;
 function loadBoard(){
   if(!online) return Promise.resolve();
@@ -849,13 +865,44 @@ function renderPlayers(){
     tb.appendChild(tr); });
 }
 async function loadPlayers(){
-  const rows = await api('scores?select=name,score,created_at&order=created_at.desc&limit=5000'), m = new Map();
+  const rows = await apiAll('scores?select=name,score,created_at&order=created_at.desc'), m = new Map();
   for(const r of rows){ const k = String(r.name); let p = m.get(k); if(!p){ p = {name:k, n:0, best:0, sum:0, last:0}; m.set(k, p); }
     p.n++; p.sum += +r.score || 0; p.best = Math.max(p.best, +r.score || 0); p.last = Math.max(p.last, Date.parse(r.created_at) || 0); }
   playerAgg = [...m.values()].sort((a, b) => b.n - a.n || b.best - a.best); renderPlayers();
 }
 $('stSearch').addEventListener('input', renderPlayers);
+let hrKind = 'start', hrRows = [];
+function renderHours(){
+  const box = $('hrs'), now = Date.now(), list = hrRows.filter(r => r.kind === hrKind);
+  box.textContent = '';
+  if(!list.length){ $('hrNote').textContent = '還沒有資料。'; return; }
+  const first = Math.min(...list.map(r => Date.parse(r.created_at)));
+  const days = Math.max(1, Math.min(7, Math.ceil((now - first)/864e5)));
+  const cnt = Array(24).fill(0); list.forEach(r => cnt[new Date(r.created_at).getHours()]++);
+  const avg = cnt.map(c => c/days), max = Math.max(...avg, 1), peak = avg.indexOf(Math.max(...avg));
+  const fmt = v => v >= 10 || Number.isInteger(v) ? Math.round(v) : v.toFixed(1);
+  avg.forEach((v, h) => { const i = document.createElement('i'); i.style.height = (v/max*100) + '%'; if(v < max*0.35) i.className = 'lo';
+    i.dataset.t = `${h}:00–${h}:59　平均 ${fmt(v)} 次${hrKind === 'start' ? '開始玩' : '瀏覽'}`;
+    if(h === peak && v > 0){ const b = document.createElement('b'); b.textContent = fmt(v); i.appendChild(b); }
+    box.appendChild(i); });
+  $('hrNote').textContent = `用最近 ${days} 天的資料算每天平均。最熱門是 ${peak}:00–${peak}:59，平均 ${fmt(avg[peak])} 次。` + (days < 3 ? '資料還少，多累積幾天會更準。' : '');
+}
+{
+  const tip = $('hrTip'), box = $('hrs');
+  box.addEventListener('pointermove', e => { const t = e.target.closest('i'); if(!t){ tip.style.display = 'none'; return; }
+    tip.textContent = t.dataset.t; tip.style.display = 'block';
+    tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, Math.max(8, e.clientX - tip.offsetWidth/2)) + 'px'; tip.style.top = (e.clientY - 40) + 'px'; });
+  box.addEventListener('pointerleave', () => tip.style.display = 'none');
+  [['hkStart', 'start'], ['hkView', 'view']].forEach(([id, k]) => $(id).addEventListener('click', () => {
+    hrKind = k; $('hkStart').setAttribute('aria-pressed', k === 'start'); $('hkView').setAttribute('aria-pressed', k === 'view'); renderHours(); }));
+}
+async function loadHours(){
+  const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 6);
+  hrRows = await apiAll('events?select=kind,created_at&kind=in.(start,view)&created_at=gte.' + encodeURIComponent(d.toISOString()) + '&order=created_at.asc');
+  renderHours();
+}
 async function loadStats(){
+  loadHours().catch(() => { $('hrNote').textContent = '時段資料暫時讀不到。'; });
   loadPlayers().catch(() => { playerAgg = []; renderPlayers(); });
   const body = $('stBody'), note = $('stNote'); note.textContent = '讀取中…';
   if(!online){ note.textContent = '排行榜資料庫沒有設定，看不到數據。'; return; }
