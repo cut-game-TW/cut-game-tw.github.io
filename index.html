@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>什麼都能切</title>
-<meta name="claude:search" content="一款 3D 連點切菜小遊戲：輸入名字、按下開始、倒數三秒後，在 30 秒內狂按「切！」按鈕，把砧板上的東西一刀一刀切成片。要切的不只是蔬菜水果，還有電視、沙發、冰箱、椅子、吉他等任何物品。黃色磁磚廚房風格，計分、連擊、每秒刀數紀錄與玩家排行榜。">
+<meta name="claude:search" content="一款 3D 連點切菜小遊戲：輸入名字、按下開始、倒數三秒後，在 30 秒內狂按「切！」按鈕，把砧板上的東西一刀一刀切成片。要切的不只是蔬菜水果，還有電視、沙發、汽車、飛機、麻將、泰迪熊等 20 種物品。黃色磁磚廚房風格，計分、連擊、每秒刀數紀錄與玩家排行榜。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;900&display=swap" rel="stylesheet">
 <style>
@@ -127,7 +127,7 @@ h1{margin:0;font-weight:900;font-size:clamp(44px,11vw,96px);line-height:1.05;col
 <section id="menu" class="layer" hidden>
   <div class="top">
     <h1>什麼都能切</h1>
-    <p class="sub">電視、沙發、西瓜、冰箱…上了砧板就是菜。30 秒內狂按，能切多少切多少！</p>
+    <p class="sub">電視、汽車、飛機、麻將…上了砧板就是菜。30 秒內狂按，能切多少切多少！</p>
   </div>
   <div class="bottom">
     <label class="name" for="nameIn">你的暱稱
@@ -235,6 +235,15 @@ function rbox(w, h, d, r, seg = 6){
   }
   geo.computeVertexNormals(); return geo;
 }
+
+function canvasTex(w, h, draw){ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.anisotropy = 4; return t; }
+const textTex = (ch, col) => canvasTex(256, 356, (x, w, h) => { x.fillStyle = col; x.font = '900 230px "Noto Sans TC", serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ch, w/2, h/2 + 8); });
+const waveTex = () => canvasTex(512, 320, (x, w, h) => { const gr = x.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#3b2a8f'); gr.addColorStop(.5, '#c04fc4'); gr.addColorStop(1, '#ff9a6b'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
+  for(let k = 0; k < 6; k++){ x.beginPath(); for(let i = 0; i <= w; i += 8) x.lineTo(i, h*.35 + k*28 + Math.sin(i*.012 + k)*40); x.lineTo(w, h); x.lineTo(0, h); x.fillStyle = `rgba(255,${120 + k*20},${200 - k*15},.18)`; x.fill(); } });
+const ballTex = () => canvasTex(512, 256, (x, w, h) => { x.fillStyle = '#e06c25'; x.fillRect(0, 0, w, h); for(let k = 0; k < 2500; k++){ x.fillStyle = 'rgba(120,40,10,.15)'; x.fillRect(Math.random()*w, Math.random()*h, 2, 2); }
+  x.strokeStyle = '#2a1a12'; x.lineWidth = 6; [0, .25, .5, .75].forEach(u => { x.beginPath(); x.moveTo(u*w, 0); x.lineTo(u*w, h); x.stroke(); }); x.beginPath(); x.moveTo(0, h/2); x.lineTo(w, h/2); x.stroke();
+  [.125, .625].forEach(u => { x.beginPath(); for(let y = 0; y <= h; y += 4) x.lineTo(u*w + Math.sin(y/h*Math.PI)*w*.09*(u < .5 ? 1 : -1), y); x.stroke(); }); });
+const plaidTex = () => { const t = canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#7ea6dc'; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.45)'; for(let i = 0; i < 8; i++){ x.fillRect(i*32, 0, 12, h); x.fillRect(0, i*32, w, 12); } x.fillStyle = 'rgba(40,70,140,.35)'; for(let i = 0; i < 4; i++){ x.fillRect(i*64 + 40, 0, 6, h); x.fillRect(0, i*64 + 40, w, 6); } }); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(2, 2); return t; };
 // 西瓜紋路貼圖
 function melonTex(){
   const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
@@ -318,11 +327,13 @@ const ITEMS = [
    const dome = add(g, new T.SphereGeometry(.32, 20, 10, 0, Math.PI*2, 0, Math.PI/2), 0x4a3328, 0, 2.58, 0); dome.scale.set(1, .6, .8);
    [-1, 1].forEach(x => { const a = cyl(g, .025, .025, .95, 0xbfc3c8, x*.28, 3.0, 0, {metalness:.7, roughness:.25}); a.rotation.z = -x*.55; sph(g, .07, 0xd0d3d7, x*.53, 3.38, 0, {metalness:.7, roughness:.25}); });
  }},
- {name:'番茄', hp:6, fx:0xff2d2d, build(g){
-   const t = sph(g,0.95,0xe8231c,0,0.9,0); t.scale.set(1.1,.9,1);
-   const i = sph(g,0.82,0xff6a55,0,0.9,0); i.scale.set(1.1,.9,1);
-   cyl(g,0.05,0.07,0.3,0x2f8a35,0,1.8,0);
-   for(let k=0;k<5;k++){ const l = box(g,0.5,0.04,0.12,0x2f9e3f,0,1.72,0); l.rotation.y = k*1.25; l.position.x = Math.cos(k*1.25)*0.2; l.position.z = -Math.sin(k*1.25)*0.2; }
+ {name:'冰箱', hp:22, fx:0xb7cdee, build(g){
+   const blue = mat(0x8eaedd, {roughness:.22});
+   add(g, rbox(1.8, 3.0, 1.45, .28), blue, 0, 1.68, 0);
+   add(g, rbox(1.72, 1.12, .14, .07), blue, 0, 2.55, .72); add(g, rbox(1.72, 1.78, .14, .07), blue, 0, 1.08, .72);
+   add(g, rbox(1.76, .05, 1.5, .02), 0x8ea6cc, 0, 1.99, 0);
+   [[2.6, .55], [1.5, .6]].forEach(([y, h]) => add(g, rbox(.14, h, .14, .06), 0xa3a7ad, -.66, y, .86, {metalness:.7, roughness:.25}));
+   [[-.65,.5],[.65,.5],[-.65,-.5],[.65,-.5]].forEach(([x,z]) => add(g, rbox(.3, .2, .3, .07), 0x3a3d44, x, .1, z));
  }},
  {name:'沙發', hp:18, fx:0xe0703c, build(g){
    const fab = mat(0xd8622f, {roughness:.92});
@@ -332,55 +343,144 @@ const ITEMS = [
    [-1, 1].forEach(x => { const pw = add(g, rbox(.62, .62, .2, .2), 0xf1dcbc, x*.92, 1.4, -.22, {roughness:.95}); pw.rotation.z = x*.5; pw.rotation.y = x*.25; pw.rotation.x = -.15; });
    [[-1.4,.62],[1.4,.62],[-1.4,-.62],[1.4,-.62]].forEach(([x,z]) => cyl(g, .12, .09, .36, 0xb46a2c, x, .18, z, {roughness:.6}, 14));
  }},
- {name:'吐司', hp:10, fx:0xf3dfb0, build(g){
-   box(g,2.8,1,1.3,0xb8742e,0,0.5,0);
-   const top = cyl(g,0.75,0.75,2.8,0xa8661f,0,1.0,0); top.rotation.z = Math.PI/2; top.scale.set(1,1,.87);
-   box(g,2.82,0.85,1.12,0xf6e3b4,0,0.52,0);
-   const it = cyl(g,0.62,0.62,2.82,0xf6e3b4,0,1.0,0); it.rotation.z = Math.PI/2; it.scale.set(1,1,.9);
+ {name:'包包', hp:12, fx:0xe9dcc4, build(g){
+   const cream = mat(0xe8dcc3, {roughness:.85});
+   add(g, rbox(1.7, 2.1, 1.05, .42), cream, 0, 1.12, 0);
+   add(g, rbox(1.2, .85, .34, .16), 0xddcfb3, 0, .72, .6, {roughness:.85});
+   add(g, rbox(1.62, .62, .3, .2), 0xddcfb3, 0, 1.86, .42, {roughness:.85}).rotation.x = .25;
+   box(g, .2, .6, .05, 0xb87a3e, 0, 1.45, .66); add(g, rbox(.3, .22, .08, .05), 0xc9a15a, 0, 1.2, .7, {metalness:.5, roughness:.35});
+   [-1, 1].forEach(x => { add(g, rbox(.3, .8, .7, .14), 0x8d97a8, x*.92, .8, .02); add(g, rbox(.22, 1.6, .16, .08), 0x8d97a8, x*.45, 1.2, -.6); });
+   const h = add(g, new T.TorusGeometry(.32, .07, 10, 20, Math.PI), 0x8d97a8, 0, 2.15, -.1);
  }},
- {name:'冰箱', hp:22, fx:0xb7cdee, build(g){
-   const blue = mat(0x8eaedd, {roughness:.22});
-   add(g, rbox(1.8, 3.0, 1.45, .28), blue, 0, 1.68, 0);
-   add(g, rbox(1.72, 1.12, .14, .07), blue, 0, 2.55, .72); add(g, rbox(1.72, 1.78, .14, .07), blue, 0, 1.08, .72);
-   add(g, rbox(1.76, .05, 1.5, .02), 0x8ea6cc, 0, 1.99, 0);
-   [[2.6, .55], [1.5, .6]].forEach(([y, h]) => add(g, rbox(.14, h, .14, .06), 0xa3a7ad, -.66, y, .86, {metalness:.7, roughness:.25}));
-   [[-.65,.5],[.65,.5],[-.65,-.5],[.65,-.5]].forEach(([x,z]) => add(g, rbox(.3, .2, .3, .07), 0x3a3d44, x, .1, z));
+ {name:'麻將', hp:8, fx:0xf5f1e6, build(g){
+   add(g, rbox(1.7, 2.3, .78, .2), 0xf6f2e7, 0, 1.15, .14, {roughness:.3});
+   const back = add(g, rbox(1.7, 2.3, .42, .2), 0x2f8a46, 0, 1.15, -.42, {roughness:.3}); back.userData.capColor = 0x3d9b55;
+   const face = add(g, new T.PlaneGeometry(1.4, 1.95), new T.MeshStandardMaterial({map:textTex('發', '#2a8a3e'), transparent:true, roughness:.3}), 0, 1.15, .54);
  }},
- {name:'鳳梨', hp:12, fx:0xffd23f, build(g){
-   const b = sph(g,0.8,0xc98a1c,0,0.8,0); b.scale.set(1.6,1,1);
-   const i = sph(g,0.7,0xffe14a,0,0.8,0); i.scale.set(1.6,1,1);
-   for(let k=0;k<7;k++){ const a = k/7*Math.PI*2; const l = cyl(g,0.01,0.14,1.1,0x3f9e3a,-1.6,0.8+Math.sin(a)*0.15,Math.cos(a)*0.15,null,6); l.rotation.z = Math.PI/2 + Math.sin(a)*0.5; l.rotation.x = Math.cos(a)*0.5; }
+ {name:'電腦', hp:14, fx:0xb8bec6, build(g){
+   const alu = mat(0xb5bac2, {metalness:.45, roughness:.3});
+   add(g, rbox(2.9, .14, 2, .06), alu, 0, .07, .2);
+   box(g, 2.5, .02, .9, 0x3c3f45, 0, .15, -.05); add(g, rbox(.9, .02, .5, .04), 0xa7acb4, 0, .15, .78);
+   for(let r = 0; r < 4; r++) for(let k = 0; k < 12; k++) box(g, .17, .03, .17, 0x2a2c30, -1.1 + k*.2, .17, -.4 + r*.21);
+   const lid = new T.Group(); lid.position.set(0, .14, -.78); lid.rotation.x = -.32; g.add(lid);
+   add(lid, rbox(2.9, 1.9, .09, .06), alu, 0, .95, 0);
+   add(lid, new T.PlaneGeometry(2.6, 1.6), new T.MeshStandardMaterial({map:waveTex(), roughness:.2, emissive:0x553366, emissiveIntensity:.25}), 0, .97, .05);
  }},
- {name:'木椅', hp:12, fx:0xc8894e, build(g){
-   box(g,1.6,0.16,1.4,0xa8652f,0,1.1,0);
-   [[-0.7,.6],[0.7,.6],[-0.7,-.6],[0.7,-.6]].forEach(([x,z])=>box(g,0.14,1.1,0.14,0x8a4e22,x,0.55,z));
-   box(g,0.14,1.4,0.14,0x8a4e22,-0.7,1.85,-0.6); box(g,0.14,1.4,0.14,0x8a4e22,0.7,1.85,-0.6);
-   box(g,1.54,0.3,0.1,0xa8652f,0,2.3,-0.6); box(g,1.54,0.18,0.1,0xa8652f,0,1.8,-0.6);
+ {name:'娃娃', hp:12, fx:0xd9a066, build(g){
+   const fur = mat(0xcf9a62, {roughness:.95}), lite = mat(0xedcfa4, {roughness:.95});
+   const body = add(g, new T.SphereGeometry(.85, 28, 20), fur, 0, .95, 0); body.scale.set(1, 1.1, .9);
+   add(g, new T.SphereGeometry(.55, 20, 14), lite, 0, .95, .5).scale.set(1, 1.1, .5);
+   add(g, new T.SphereGeometry(.72, 28, 20), fur, 0, 2.2, .05);
+   [-1, 1].forEach(x => { sph(g, .26, 0xcf9a62, x*.55, 2.75, 0); add(g, new T.SphereGeometry(.14, 12, 10), 0xedcfa4, x*.55, 2.75, .12).scale.z = .5;
+     add(g, new T.SphereGeometry(.28, 16, 12), fur, x*.85, 1.15, .25).scale.set(1, 1.5, 1);
+     add(g, new T.SphereGeometry(.34, 16, 12), fur, x*.48, .3, .45).scale.set(1, .9, 1.4);
+     add(g, new T.SphereGeometry(.07, 10, 8), 0x1d1714, x*.24, 2.33, .73, {roughness:.2}); });
+   add(g, new T.SphereGeometry(.3, 16, 12), lite, 0, 2.05, .6).scale.set(1, .75, .7);
+   add(g, new T.SphereGeometry(.09, 10, 8), 0x2a1c16, 0, 2.15, .82).scale.set(1.3, 1, 1);
+   [-1, 1].forEach(x => add(g, new T.ConeGeometry(.17, .38, 12), 0x8a3b22, x*.2, 1.62, .55).rotation.z = x*Math.PI/2);
+   sph(g, .09, 0x8a3b22, 0, 1.62, .58);
  }},
- {name:'檯燈', hp:10, fx:0xfff2a0, build(g){
-   cyl(g,0.7,0.8,0.2,0x2d6fd6,0,0.1,0);
-   cyl(g,0.06,0.06,1.8,0xdfe3e8,0,1.1,0,{metalness:.7});
-   cyl(g,0.5,1.1,0.9,0x3d86ff,0,2.1,0);
-   sph(g,0.3,0xfff2a0,0,1.85,0,{emissive:0xfff2a0,emissiveIntensity:.9});
+ {name:'機車', hp:18, fx:0xefe6d4, build(g){
+   const cr = mat(0xeee5d2, {roughness:.35});
+   [-1.1, 1.05].forEach(x => { add(g, new T.TorusGeometry(.38, .15, 12, 24), 0x26282b, x, .5, 0, {roughness:.8}); const h = cyl(g, .25, .25, .2, 0xb9bdc2, x, .5, 0, {metalness:.6, roughness:.3}); h.rotation.x = Math.PI/2; });
+   add(g, rbox(1.6, .25, .7, .1), cr, 0, .62, 0);
+   add(g, rbox(1.3, .85, .95, .4), cr, -.6, 1.05, 0);
+   add(g, rbox(1.05, .22, .7, .1), 0x5a3a2a, -.5, 1.55, 0, {roughness:.7});
+   const sh = add(g, rbox(.32, 1.35, .9, .14), cr, 1.0, 1.05, 0); sh.rotation.z = -.22;
+   add(g, rbox(.55, .3, .75, .14), cr, 1.05, .95, 0);
+   const st = cyl(g, .05, .05, .9, 0x9a9ea3, 1.2, 1.85, 0, {metalness:.6}); st.rotation.z = -.22;
+   const bar = cyl(g, .05, .05, 1.2, 0x2b2b2b, 1.3, 2.3, 0); bar.rotation.x = Math.PI/2;
+   const hl = cyl(g, .17, .17, .12, 0xfff6c8, 1.38, 2.12, 0, {emissive:0xfff0a0, emissiveIntensity:.5}); hl.rotation.z = Math.PI/2 - .2;
+   [-1, 1].forEach(z => { cyl(g, .02, .02, .25, 0x2b2b2b, 1.28, 2.42, z*.55); sph(g, .09, 0x2b2b2b, 1.28, 2.56, z*.55); });
  }},
- {name:'吉他', hp:14, fx:0xe0a050, build(g){
-   const b1 = add(g,new T.CylinderGeometry(0.85,0.85,0.4,32),0xd88a2a,-0.6,0.42,0); b1.rotation.x = Math.PI/2; b1.scale.set(1,1,1);
-   const b2 = add(g,new T.CylinderGeometry(0.65,0.65,0.4,32),0xd88a2a,0.4,0.42,0); b2.rotation.x = Math.PI/2;
-   const h = add(g,new T.CylinderGeometry(0.25,0.25,0.42,24),0x2a1608,-0.1,0.42,0); h.rotation.x = Math.PI/2;
-   box(g,2,0.22,0.12,0x5a3414,1.8,0.42,0.12);
-   box(g,0.5,0.34,0.12,0x2a1608,3,0.42,0.12);
-   for(let k=0;k<4;k++) box(g,3.4,0.015,0.015,0xeeeeee,1.4,0.36+k*0.04,0.2);
+ {name:'汽車', hp:22, fx:0xf2ede3, build(g){
+   const body = mat(0xf1ece0, {roughness:.25});
+   add(g, rbox(3.6, .85, 1.7, .32), body, 0, .82, 0);
+   add(g, rbox(2.1, .8, 1.55, .3), body, -.15, 1.55, 0);
+   [-1, 1].forEach(z => { add(g, rbox(.85, .5, .04, .08), 0x3e4a57, -.6, 1.58, z*.78, {roughness:.1}); add(g, rbox(.85, .5, .04, .08), 0x3e4a57, .35, 1.58, z*.78, {roughness:.1}); });
+   const ws = add(g, rbox(.06, .6, 1.35, .05), 0x3e4a57, .9, 1.55, 0, {roughness:.1}); ws.rotation.z = -.45;
+   add(g, rbox(.06, .55, 1.35, .05), 0x3e4a57, -1.2, 1.55, 0, {roughness:.1}).rotation.z = .4;
+   [[-1.15,1],[1.15,1],[-1.15,-1],[1.15,-1]].forEach(([x,z]) => { const w = cyl(g, .36, .36, .3, 0x26282b, x, .38, z*.78, {roughness:.8}); w.rotation.x = Math.PI/2; const hb = cyl(g, .18, .18, .32, 0xc3c7cc, x, .38, z*.78, {metalness:.6, roughness:.3}); hb.rotation.x = Math.PI/2; });
+   [-1, 1].forEach(z => { add(g, rbox(.08, .22, .35, .06), 0xfff6d0, 1.8, .95, z*.55, {emissive:0xfff0b0, emissiveIntensity:.4}); add(g, rbox(.08, .2, .3, .06), 0xd63a2e, -1.8, .95, z*.6); });
+   add(g, rbox(.06, .22, .7, .05), 0x8a8f96, 1.8, .7, 0, {metalness:.5});
  }},
- {name:'馬克杯', hp:7, fx:0x4ab8ff, build(g){
-   cyl(g,0.7,0.65,1.5,0x2aa8ff,0,0.75,0,null,32);
-   cyl(g,0.6,0.58,1.4,0x6b3a1a,0,0.8,0,null,32);
-   const t = add(g,new T.TorusGeometry(0.4,0.1,12,24),0x2aa8ff,0.75,0.8,0); t.scale.set(1,1.1,1);
+ {name:'飛機', hp:20, fx:0xf4f6fa, build(g){
+   const wht = mat(0xf3f5f8, {roughness:.3}), blu = mat(0x3d6fd8, {roughness:.35});
+   const pts = []; for(let k = 0; k <= 40; k++){ const t = k/40; const r = .42*Math.pow(Math.sin(Math.min(1, t*3.2)*Math.PI/2), .8)*(t > .75 ? 1 - (t - .75)/.25*.75 : 1); pts.push(new T.Vector2(Math.max(.001, r), t*3.6)); } pts[0].x = 0; pts[40].x = 0;
+   const fu = add(g, new T.LatheGeometry(pts, 28), wht, 1.8, .95, 0); fu.rotation.z = Math.PI/2;
+   add(g, rbox(.9, .06, 3.4, .03), wht, -.1, .85, 0).rotation.y = .3;
+   add(g, rbox(.9, .06, 3.4, .03), wht, -.1, .85, 0).rotation.y = -.3;
+   add(g, rbox(.6, .05, 1.3, .02), wht, -1.55, 1.05, 0);
+   const fin = add(g, rbox(.7, .9, .07, .03), blu, -1.5, 1.5, 0); fin.rotation.z = .5;
+   [-1, 1].forEach(z => { const e = cyl(g, .16, .16, .55, 0xd8dde4, .1, .62, z*.75, {metalness:.4}); e.rotation.z = Math.PI/2; });
+   for(let k = 0; k < 9; k++) [-1, 1].forEach(z => box(g, .08, .09, .02, 0x2d3a5a, 1.1 - k*.22, 1.08, z*.4));
+   [-1, 1].forEach(z => box(g, 2.4, .06, .02, 0x3d6fd8, -.1, .95, z*.42));
+   [[1.2,0],[-.3,.35],[-.3,-.35]].forEach(([x,z]) => { cyl(g, .03, .03, .35, 0x777777, x, .35, z); const w = cyl(g, .1, .1, .08, 0x26282b, x, .12, z); w.rotation.x = Math.PI/2; });
  }},
- {name:'香蕉', hp:8, fx:0xfff3a8, build(g){
-   const curve = new T.QuadraticBezierCurve3(new T.Vector3(-1.5,0.9,0), new T.Vector3(0,-0.1,0), new T.Vector3(1.5,0.9,0));
-   add(g,new T.TubeGeometry(curve,40,0.32,16),0xffd23f);
-   add(g,new T.TubeGeometry(curve,40,0.24,16),0xfff3c8);
-   cyl(g,0.08,0.1,0.3,0x6b4a1a,-1.6,1.05,0).rotation.z=.6;
+ {name:'籃球', hp:10, fx:0xe0732e, build(g){
+   const b = add(g, new T.SphereGeometry(1.1, 48, 32), new T.MeshStandardMaterial({map:ballTex(), roughness:.75}), 0, 1.1, 0);
+   b.rotation.set(.3, .5, .2); b.userData.capColor = 0xb8541e;
+ }},
+ {name:'椅子', hp:12, fx:0xc88a4a, build(g){
+   const wd = mat(0xc48a4f, {roughness:.6});
+   [[-.7,.6],[.7,.6]].forEach(([x,z]) => add(g, rbox(.16, 1.1, .16, .05), wd, x, .55, z));
+   [-.7, .7].forEach(x => add(g, rbox(.16, 2.5, .16, .05), wd, x, 1.25, -.6));
+   add(g, rbox(1.6, .14, 1.4, .05), wd, 0, 1.1, 0);
+   add(g, rbox(1.5, .22, 1.3, .1), 0xf0e2c8, 0, 1.27, .03, {roughness:.9});
+   add(g, rbox(1.5, .22, .14, .05), wd, 0, 2.35, -.6);
+   [-.35, 0, .35].forEach(x => add(g, rbox(.14, .85, .1, .04), wd, x, 1.85, -.6));
+   [-.7, .7].forEach(x => add(g, rbox(.1, .1, 1.2, .03), wd, x, .35, 0));
+ }},
+ {name:'床', hp:20, fx:0x7fa6d8, build(g){
+   const wd = mat(0xb87a45, {roughness:.6});
+   add(g, rbox(3.5, .4, 2.2, .08), wd, 0, .45, 0);
+   add(g, rbox(.22, 1.6, 2.3, .08), wd, -1.75, .9, 0); add(g, rbox(.2, .9, 2.3, .08), wd, 1.75, .55, 0);
+   [[-1.65,.98],[1.65,.98],[-1.65,-.98],[1.65,-.98]].forEach(([x,z]) => add(g, rbox(.2, .35, .2, .05), wd, x, .17, z));
+   add(g, rbox(3.2, .4, 2, .15), 0xf4f1ea, -.05, .82, 0, {roughness:.9});
+   const bl = add(g, rbox(2.15, .18, 2.12, .08), new T.MeshStandardMaterial({map:plaidTex(), roughness:.95}), .5, 1.06, 0); bl.userData.capColor = 0x6f95cc;
+   [-1, 1].forEach(z => { const p = add(g, rbox(.75, .3, .85, .14), 0xfbf9f4, -1.2, 1.15, z*.48, {roughness:.95}); p.rotation.z = .12; });
+ }},
+ {name:'蘋果', hp:6, fx:0xf4e9c4, build(g){
+   const pts = []; for(let k = 0; k <= 40; k++){ const a = k/40*Math.PI; let r = Math.sin(a), y = -Math.cos(a); r *= 1 + .12*Math.sin(a*1.3); if(k > 34) y -= (k - 34)*.035; if(k < 5) y += (5 - k)*.02; pts.push(new T.Vector2(Math.max(.001, r), y)); } pts[0].x = 0; pts[40].x = 0;
+   const ap = add(g, new T.LatheGeometry(pts, 36), 0xd8231f, 0, 1, 0, {roughness:.35}); ap.scale.set(1.05, .95, 1.05); ap.userData.capColor = 0xf6ecc6;
+   const st = cyl(g, .04, .05, .45, 0x5b3a22, .05, 1.95, 0); st.rotation.z = -.2;
+   const lf = add(g, new T.SphereGeometry(1, 16, 10), 0x4caf3c, .35, 2.02, 0); lf.scale.set(.38, .07, .18); lf.rotation.z = .4;
+ }},
+ {name:'香蕉', hp:7, fx:0xfff3a8, build(g){
+   const curve = new T.QuadraticBezierCurve3(new T.Vector3(-1.6,1.0,0), new T.Vector3(0,-0.15,0), new T.Vector3(1.6,1.0,0));
+   const tube = new T.TubeGeometry(curve, 48, 0.36, 18), p = tube.attributes.position, v = new T.Vector3();
+   for(let i = 0; i <= 48; i++){ const t = i/48, c = curve.getPoint(t), f = .25 + .75*Math.pow(Math.sin(Math.PI*t), .45);
+     for(let j = 0; j <= 18; j++){ const idx = i*19 + j; v.fromBufferAttribute(p, idx).sub(c).multiplyScalar(f).add(c); p.setXYZ(idx, v.x, v.y, v.z); } }
+   tube.computeVertexNormals();
+   add(g, tube, 0xf5cc2a, 0, 0, 0, {roughness:.45}).userData.capColor = 0xfff2c4;
+   sph(g, .1, 0x5b3d1d, 1.6, 1.0, 0); const s = cyl(g, .07, .1, .35, 0x7a5a2a, -1.72, 1.12, 0); s.rotation.z = .7;
+ }},
+ {name:'番茄', hp:6, fx:0xff5a45, build(g){
+   const pts = []; for(let k = 0; k <= 40; k++){ const a = k/40*Math.PI; let r = Math.sin(a)*1.12, y = -Math.cos(a)*.85; if(k > 36) y -= (k - 36)*.03; pts.push(new T.Vector2(Math.max(.001, r), y)); } pts[0].x = 0; pts[40].x = 0;
+   const t = add(g, new T.LatheGeometry(pts, 36), 0xe12d22, 0, .86, 0, {roughness:.3}); t.userData.capColor = 0xff6b55;
+   for(let k = 0; k < 6; k++){ const lf = new T.Group(); lf.position.set(0, 1.66, 0); lf.rotation.y = k*Math.PI/3; g.add(lf);
+     const l = add(lf, new T.SphereGeometry(1, 12, 8), 0x3f9a34, .32, -.02, 0); l.scale.set(.34, .05, .1); l.rotation.z = -.25; }
+   cyl(g, .06, .08, .32, 0x3f8a30, 0, 1.8, 0);
+ }},
+ {name:'盆栽', hp:10, fx:0x4caf50, build(g){
+   const pts = [[0,0],[.6,0],[.62,.05],[.8,1.1],[.9,1.15],[.9,1.32],[.82,1.32],[.8,1.2],[0,1.2]].map(([x,y]) => new T.Vector2(x, y));
+   add(g, new T.LatheGeometry(pts, 32), 0xefe8dc, 0, 0, 0, {roughness:.5});
+   cyl(g, .78, .78, .04, 0x4a3324, 0, 1.22, 0, {roughness:1}, 24);
+   for(let k = 0; k < 7; k++){ const a = k/7*Math.PI*2, tilt = .35 + (k%3)*.15, len = 1.1 + (k%2)*.4;
+     const br = new T.Group(); br.position.set(0, 1.22, 0); br.rotation.y = a; br.rotation.z = tilt; g.add(br);
+     cyl(br, .03, .04, len, 0x3f8a2e, 0, len/2, 0, null, 6);
+     const lf = add(br, new T.SphereGeometry(1, 14, 10), 0x4fb03e, 0, len + .1, .05, {roughness:.5}); lf.scale.set(.28, .42, .07); }
+ }},
+ {name:'風扇', hp:14, fx:0xefe6d4, build(g){
+   const cr = mat(0xeee5d2, {roughness:.4});
+   cyl(g, .75, .85, .18, cr, 0, .09, 0); cyl(g, .07, .07, 1.5, cr, 0, .9, 0);
+   const mt = add(g, new T.SphereGeometry(.32, 20, 14), cr, 0, 1.75, -.25); mt.scale.set(1, 1, 1.3);
+   const head = new T.Group(); head.position.set(0, 1.78, .12); g.add(head);
+   [1.05, .7, .38].forEach(r => add(head, new T.TorusGeometry(r, .025, 6, 40), 0xd8cfbc, 0, 0, .1));
+   add(head, new T.TorusGeometry(1.05, .025, 6, 40), 0xd8cfbc, 0, 0, -.2);
+   for(let k = 0; k < 12; k++){ const s = box(head, .02, 1.05, .02, 0xd8cfbc, 0, 0, .1); s.rotation.z = k*Math.PI/6; s.position.set(Math.sin(-k*Math.PI/6)*.52, Math.cos(k*Math.PI/6)*.52, .1); }
+   for(let k = 0; k < 4; k++){ const b = add(head, new T.SphereGeometry(1, 16, 10), 0xe9dfca, Math.cos(k*Math.PI/2)*.45, Math.sin(k*Math.PI/2)*.45, -.05); b.scale.set(.42, .22, .04); b.rotation.z = k*Math.PI/2; }
+   sph(head, .14, 0xc9bfa9, 0, 0, .12);
  }},
 ];
 
@@ -413,7 +513,7 @@ const Z = new T.Vector3(0, 0, 1), capGeo = new T.PlaneGeometry(9, 9);
 let capOrder = 100;
 function addCaps(root, planes, holder){
   const list = [], meshes = []; root.updateMatrixWorld(true);
-  root.traverse(o => { if(o.isMesh && !o.userData.cap && !o.userData.stencil){
+  root.traverse(o => { if(o.isMesh && !o.userData.cap && !o.userData.stencil && o.geometry.type !== 'PlaneGeometry' && !o.material.transparent){
     const sz = new T.Box3().setFromObject(o).getSize(new T.Vector3()); const m = Math.max(sz.x, sz.y, sz.z);
     if(m > 0.28) meshes.push([o, sz.x*sz.y*sz.z]); } });
   meshes.sort((a, b) => b[1] - a[1]);
@@ -471,7 +571,7 @@ function clearFx(){
 /* ---------- 聲音（全部用 Web Audio 即時合成） ---------- */
 let actx = null, noise = null, master = null, sfx = null, musicBus = null, muted = false;
 try{ muted = localStorage.getItem('chopAnything.muted') === '1'; }catch(e){}
-const SND = {'胡蘿蔔':'veg','西瓜':'veg','番茄':'veg','鳳梨':'veg','香蕉':'veg','吐司':'soft','沙發':'soft','電視':'metal','冰箱':'metal','檯燈':'metal','馬克杯':'metal','木椅':'wood','吉他':'wood'};
+const SND = {'胡蘿蔔':'veg','西瓜':'veg','番茄':'veg','蘋果':'veg','香蕉':'veg','盆栽':'veg','沙發':'soft','包包':'soft','娃娃':'soft','床':'soft','籃球':'soft','電視':'metal','冰箱':'metal','電腦':'metal','機車':'metal','汽車':'metal','飛機':'metal','風扇':'metal','椅子':'wood','麻將':'wood'};
 function initAudio(){
   try{
     if(!actx){
