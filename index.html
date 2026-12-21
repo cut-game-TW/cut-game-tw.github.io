@@ -121,6 +121,11 @@ h1{margin:0;font-weight:900;font-size:clamp(44px,11vw,96px);line-height:1.05;col
 .st th,.st td{padding:10px 6px;border-bottom:2px dashed #d9cdb5;text-align:end}
 .st th:first-child,.st td:first-child{text-align:start;font-weight:900}
 .st td{font-weight:900;font-variant-numeric:tabular-nums;font-size:22px}
+.sh{margin:4px 0 6px;font-size:18px;font-weight:900;text-align:start}
+#stSearch{width:100%;font:16px "Noto Sans TC",sans-serif;padding:8px 12px;border:3px solid var(--ink);border-radius:10px;background:var(--white);color:var(--ink)}
+.stc{overflow-y:auto;display:block}.pscroll{margin-top:6px}.st th,.pt td:last-child{white-space:nowrap}
+.pt{font-size:15px;margin:0}.pt td{font-size:16px}.pt td:first-child{max-width:7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pt td:last-child{font-size:13px;font-weight:500;color:#6b6257}
 #stNote{font-size:14px;color:#6b6257;margin:8px 0 14px}
 #stRefresh{background:var(--wall);color:var(--ink)}#stClose{background:var(--white);color:var(--ink)}
 #loading{position:fixed;inset:auto 0 50%;text-align:center;font-weight:900;font-size:20px}
@@ -184,10 +189,13 @@ h1{margin:0;font-weight:900;font-size:clamp(44px,11vw,96px);line-height:1.05;col
 </section>
 
 <section id="stats" class="layer" hidden>
-  <div class="card lb">
+  <div class="card lb stc">
     <h2>後台數據</h2>
     <table class="st"><thead><tr><th></th><th>今天</th><th>7 天</th><th>全部</th></tr></thead><tbody id="stBody"></tbody></table>
     <p id="stNote">讀取中…</p>
+    <h3 class="sh">每個名字（同名合併）</h3>
+    <input id="stSearch" type="search" placeholder="搜尋名字" autocomplete="off">
+    <div class="pscroll"><table class="st pt"><thead><tr><th>名字</th><th>局數</th><th>最高</th><th>平均</th><th>最近</th></tr></thead><tbody id="stPlayers"></tbody></table></div>
     <div class="btns"><button id="stRefresh" type="button">重新整理</button><button id="stClose" type="button">回遊戲</button></div>
   </div>
 </section>
@@ -830,7 +838,25 @@ async function countRows(table, filter){
   if(!r.ok) throw new Error(r.status);
   return +(r.headers.get('content-range') || '').split('/')[1] || 0;
 }
+let playerAgg = [];
+function renderPlayers(){
+  const q = $('stSearch').value.trim().toLowerCase(), tb = $('stPlayers'); tb.textContent = '';
+  const list = playerAgg.filter(p => !q || p.name.toLowerCase().includes(q));
+  if(!list.length){ const tr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = 5; td.textContent = q ? '找不到這個名字' : '還沒有資料'; tr.appendChild(td); tb.appendChild(tr); return; }
+  list.forEach(p => { const tr = document.createElement('tr');
+    const ago = (() => { const m = (Date.now() - p.last)/60000; return m < 60 ? Math.max(1, Math.round(m)) + ' 分鐘前' : m < 1440 ? Math.round(m/60) + ' 小時前' : Math.round(m/1440) + ' 天前'; })();
+    [p.name, p.n, p.best.toLocaleString(), Math.round(p.sum/p.n).toLocaleString(), ago].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+    tb.appendChild(tr); });
+}
+async function loadPlayers(){
+  const rows = await api('scores?select=name,score,created_at&order=created_at.desc&limit=5000'), m = new Map();
+  for(const r of rows){ const k = String(r.name); let p = m.get(k); if(!p){ p = {name:k, n:0, best:0, sum:0, last:0}; m.set(k, p); }
+    p.n++; p.sum += +r.score || 0; p.best = Math.max(p.best, +r.score || 0); p.last = Math.max(p.last, Date.parse(r.created_at) || 0); }
+  playerAgg = [...m.values()].sort((a, b) => b.n - a.n || b.best - a.best); renderPlayers();
+}
+$('stSearch').addEventListener('input', renderPlayers);
 async function loadStats(){
+  loadPlayers().catch(() => { playerAgg = []; renderPlayers(); });
   const body = $('stBody'), note = $('stNote'); note.textContent = '讀取中…';
   if(!online){ note.textContent = '排行榜資料庫沒有設定，看不到數據。'; return; }
   const d0 = new Date(); d0.setHours(0, 0, 0, 0); const d7 = new Date(d0); d7.setDate(d7.getDate() - 6);
