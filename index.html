@@ -204,7 +204,7 @@ const GAME_TIME = 30;
 
 /* ---------- 場景 ---------- */
 const renderer = new T.WebGLRenderer({antialias:true, alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.localClippingEnabled = true;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
 document.body.prepend(renderer.domElement);
@@ -213,7 +213,7 @@ const camera = new T.PerspectiveCamera(40, 1, 0.1, 100);
 const camBase = new T.Vector3();
 scene.add(new T.HemisphereLight(0xfff3d6, 0x7a5a3a, 0.62));
 const sun = new T.DirectionalLight(0xfff1dc, 0.95); sun.position.set(3.5, 8, 4.5); scene.add(sun);
-sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 4; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02;
+sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 3; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02;
 Object.assign(sun.shadow.camera, {left:-7, right:9, top:7, bottom:-5, near:1, far:25});
 const fill = new T.DirectionalLight(0xcfe3ff, 0.25); fill.position.set(-5, 2, 6); scene.add(fill);
 const rim = new T.DirectionalLight(0xffe0b0, 0.35); rim.position.set(-4, 3, -3); scene.add(rim);
@@ -501,7 +501,14 @@ function buildItem(def){
     m.material.side = T.FrontSide; m.castShadow = true; m.receiveShadow = true;
   }
   outer.traverse(o => { if(o.isMesh){ o.material.clippingPlanes = [plane]; o.material.clipShadows = true; } });
-  return {def, group:outer, plane, minX:b.min.x, maxX:b.max.x, top:b.max.y, cut:b.max.x + 0.001,
+  // 預先算好每個零件的左右範圍與封口優先順序，切片時直接用，不必每刀重算
+  outer.updateMatrixWorld(true); const ranked = [];
+  meshes.forEach(m => { const bb = new T.Box3().setFromObject(m), sz = bb.getSize(new T.Vector3());
+    m.userData.x0 = bb.min.x; m.userData.x1 = bb.max.x;
+    if(Math.max(sz.x, sz.y, sz.z) > 0.28 && m.geometry.type !== 'PlaneGeometry' && !m.material.transparent) ranked.push([m, sz.x*sz.y*sz.z]); });
+  ranked.sort((a, b) => b[1] - a[1]).forEach(([m], k) => m.userData.capRank = k);
+  const bitMat = new T.MeshStandardMaterial({color:def.fx, roughness:.6});
+  return {def, group:outer, plane, bitMat, minX:b.min.x, maxX:b.max.x, top:b.max.y, cut:b.max.x + 0.001,
           step:(b.max.x - b.min.x)/def.hp, left:def.hp, entering:true, t:0};
 }
 function disposeObj(o){ o.traverse(m => { if(m.isMesh){ if(m.geometry !== capGeo) m.geometry.dispose(); m.material.dispose(); } }); }
@@ -509,11 +516,9 @@ function disposeObj(o){ o.traverse(m => { if(m.isMesh){ if(m.geometry !== capGeo
 /* 實心切面（stencil 封口）：每個切面依物件形狀畫出剛好的截面，顏色跟著該零件 */
 const Z = new T.Vector3(0, 0, 1), capGeo = new T.PlaneGeometry(9, 9);
 let capOrder = 100;
-function addCaps(root, planes, holder){
-  const list = [], meshes = []; root.updateMatrixWorld(true);
-  root.traverse(o => { if(o.isMesh && !o.userData.cap && !o.userData.stencil && o.geometry.type !== 'PlaneGeometry' && !o.material.transparent){
-    const sz = new T.Box3().setFromObject(o).getSize(new T.Vector3()); const m = Math.max(sz.x, sz.y, sz.z);
-    if(m > 0.28) meshes.push([o, sz.x*sz.y*sz.z]); } });
+function addCaps(root, planes, holder, limit){
+  const list = [], meshes = [];
+  root.traverse(o => { if(o.isMesh && !o.userData.stencil && o.userData.capRank !== undefined && o.userData.capRank < limit) meshes.push([o, -o.userData.capRank]); });
   meshes.sort((a, b) => b[1] - a[1]);
   const op = o => ({stencilFail:o, stencilZFail:o, stencilZPass:o});
   planes.forEach(P => {
@@ -540,30 +545,35 @@ function dropHolder(h){ if(!h) return; scene.remove(h); h.traverse(m => m.isMesh
 const slices = [], bits = [];
 const bitGeo = new T.BoxGeometry(0.09,0.09,0.09);
 function makeSlice(it, a, b){
+  if(slices.length >= 7) removeSlice(0);
   const clone = it.group.clone(true);
-  const strip = []; clone.traverse(o => { if(o.userData.stencil) strip.push(o); }); strip.forEach(o => o.parent.remove(o));
+  // 只留下跟這一片有重疊的零件，其餘直接拿掉（少畫很多東西）
+  const strip = []; clone.traverse(o => { if(o.userData.stencil || (o.isMesh && !o.userData.cap && (o.userData.x1 < a - .01 || o.userData.x0 > b + .01))) strip.push(o); });
+  strip.forEach(o => o.parent && o.parent.remove(o));
   const lp = [new T.Plane(new T.Vector3(1,0,0), -a), new T.Plane(new T.Vector3(-1,0,0), b)];
   const wp = lp.map(p => p.clone());
-  clone.traverse(o => { if(o.isMesh){ o.material = o.material.clone(); o.material.clippingPlanes = wp; o.material.clipShadows = true; } });
+  clone.traverse(o => { if(o.isMesh){ o.material = o.material.clone(); o.material.clippingPlanes = wp; o.castShadow = false; } });
   const pivot = new T.Group(); const cx = (a+b)/2, cy = it.top/2;
   pivot.position.set(cx, cy, 0); clone.position.set(-cx, -cy, 0);
   pivot.add(clone); scene.add(pivot);
   const last = a <= it.minX;
   pivot.updateMatrixWorld(true); lp.forEach((p, k) => wp[k].copy(p).applyMatrix4(clone.matrixWorld));
   const holder = new T.Group(); scene.add(holder);
-  const caps = addCaps(clone, wp, holder);
+  const caps = addCaps(clone, wp, holder, 3);
   slices.push({pivot, clone, lp, wp, holder, caps, life:0, vx: last ? 0.6 : 2.2 + Math.random()*1.5, vy: 1.6 + Math.random(), vz:(Math.random()-.5)*1.2,
                rz: -(1.2 + Math.random()*1.8), rx:(Math.random()-.5)*2});
-  for(let i=0;i<7;i++){
-    const m = new T.Mesh(bitGeo, mat(it.def.fx));
+  for(let i=0;i<5;i++){
+    if(bits.length >= 45){ const o = bits.shift(); scene.remove(o.m); }
+    const m = new T.Mesh(bitGeo, it.bitMat);
     m.position.set(b, 0.2 + Math.random()*it.top*0.8, (Math.random()-.5)*1.6);
     scene.add(m);
     bits.push({m, v:new T.Vector3(0.5+Math.random()*3, 1.5+Math.random()*3, (Math.random()-.5)*3), life:0});
   }
 }
+function removeSlice(i){ const s = slices[i]; scene.remove(s.pivot); dropHolder(s.holder); s.clone.traverse(m => m.isMesh && m.material.dispose()); slices.splice(i, 1); }
 function clearFx(){
-  slices.forEach(s => { scene.remove(s.pivot); dropHolder(s.holder); s.clone.traverse(m => m.isMesh && m.material.dispose()); }); slices.length = 0;
-  bits.forEach(b => { scene.remove(b.m); b.m.material.dispose(); }); bits.length = 0;
+  while(slices.length) removeSlice(0);
+  bits.forEach(b => scene.remove(b.m)); bits.length = 0;
 }
 
 /* ---------- 聲音（全部用 Web Audio 即時合成） ---------- */
@@ -662,7 +672,7 @@ function nextItem(fromLeft = true){
   cur.group.position.x = fromLeft ? -9 : 0;
   if(!fromLeft) cur.entering = false;
   scene.add(cur.group);
-  cur.holder = new T.Group(); scene.add(cur.holder); cur.caps = addCaps(cur.group, [cur.plane], cur.holder);
+  cur.holder = new T.Group(); scene.add(cur.holder); cur.caps = addCaps(cur.group, [cur.plane], cur.holder, 6);
   $('itemName').textContent = cur.def.name;
   updateProg();
 }
@@ -670,8 +680,14 @@ function updateProg(){ $('progFill').style.width = (cur.left / cur.def.hp * 100)
 
 function show(id){ ['menu','count','hud','over','board'].forEach(k => $(k).hidden = k !== id); }
 
+let warmed = false;
+function warmUp(){ // 先把切片會用到的著色器編譯好，避免第一刀卡頓
+  if(warmed || !cur) return; warmed = true;
+  try{ makeSlice(cur, cur.minX, cur.maxX); renderer.compile(scene, camera); }catch(e){}
+  clearFx();
+}
 function toMenu(){
-  stopMusic(); phase = 'menu'; clearFx(); nextItem(false); show('menu');
+  stopMusic(); phase = 'menu'; clearFx(); nextItem(false); warmUp(); show('menu');
   $('bestMenu').textContent = best; if(!playerName) $('nameIn').focus();
 }
 function startCountdown(){
@@ -873,6 +889,7 @@ function resize(){
 addEventListener('resize', resize); resize();
 
 /* ---------- 主迴圈 ---------- */
+let frameAvg = 1/60, slowFor = 0, quality = 2;
 const clock = new T.Clock(), look = new T.Vector3(0.2, 0.6, 0);
 function loop(){
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
@@ -909,13 +926,17 @@ function loop(){
     s.pivot.rotation.z += s.rz*dt*(s.life < 0.6 ? 1 : 0.2); s.pivot.rotation.x += s.rx*dt*0.3;
     s.pivot.updateMatrixWorld(true);
     s.lp.forEach((p, k) => s.wp[k].copy(p).applyMatrix4(s.clone.matrixWorld)); placeCaps(s.caps);
-    if(s.life > 1.1 || s.pivot.position.x > 9){ scene.remove(s.pivot); dropHolder(s.holder); s.clone.traverse(m => m.isMesh && m.material.dispose()); slices.splice(i, 1); }
+    if(s.life > 0.95 || s.pivot.position.x > 9) removeSlice(i);
   }
   for(let i = bits.length - 1; i >= 0; i--){
     const b = bits[i]; b.life += dt; b.v.y -= 12*dt; b.m.position.addScaledVector(b.v, dt); b.m.rotation.x += dt*8;
     if(b.m.position.y < 0.05){ b.m.position.y = 0.05; b.v.set(b.v.x*0.4, Math.abs(b.v.y)*0.3, b.v.z*0.4); }
-    if(b.life > 0.9){ scene.remove(b.m); b.m.material.dispose(); bits.splice(i, 1); }
+    if(b.life > 0.8){ scene.remove(b.m); bits.splice(i, 1); }
   }
+  // 自動降畫質：裝置跑不動時，先降解析度，再關陰影
+  frameAvg = frameAvg*0.95 + dt*0.05;
+  if(phase === 'play' && frameAvg > 0.028){ slowFor += dt; if(slowFor > 1.2 && quality > 0){ quality--; slowFor = 0;
+    if(quality === 1) renderer.setPixelRatio(1); else { sun.castShadow = false; scene.traverse(o => { if(o.material) o.material.needsUpdate = true; }); } } } else slowFor = 0;
   // 計時
   if(phase === 'play'){
     const left = Math.max(0, (endAt - performance.now())/1000);
