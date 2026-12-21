@@ -115,6 +115,7 @@ h1{margin:0;font-weight:900;font-size:clamp(44px,11vw,96px);line-height:1.05;col
 #flash.on{animation:fl .35s ease-out}
 @keyframes fl{0%{opacity:.75}100%{opacity:0}}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(60,30,0,.28) 100%)}
+#muteBtn{position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:7;font-weight:900;font-size:14px;background:var(--white);color:var(--ink);border:3px solid var(--ink);border-radius:10px;padding:6px 12px;min-height:44px}
 #loading{position:fixed;inset:auto 0 50%;text-align:center;font-weight:900;font-size:20px}
 @media (prefers-reduced-motion:reduce){#startBtn,.pop,#toast.show,#combo.bump{animation-duration:.01s}}
 </style>
@@ -159,6 +160,7 @@ h1{margin:0;font-weight:900;font-size:clamp(44px,11vw,96px);line-height:1.05;col
   </div>
 </section>
 <div id="toast"></div>
+<button id="muteBtn" type="button" aria-pressed="false">聲音：開</button>
 <div id="flash"></div>
 
 <section id="board" class="layer" hidden>
@@ -385,29 +387,87 @@ function clearFx(){
   bits.forEach(b => { scene.remove(b.m); b.m.material.dispose(); }); bits.length = 0;
 }
 
-/* ---------- 聲音 ---------- */
-let actx = null, noise = null;
+/* ---------- 聲音（全部用 Web Audio 即時合成） ---------- */
+let actx = null, noise = null, master = null, sfx = null, musicBus = null, muted = false;
+try{ muted = localStorage.getItem('chopAnything.muted') === '1'; }catch(e){}
+const SND = {'胡蘿蔔':'veg','西瓜':'veg','番茄':'veg','鳳梨':'veg','香蕉':'veg','吐司':'soft','沙發':'soft','電視':'metal','冰箱':'metal','檯燈':'metal','馬克杯':'metal','木椅':'wood','吉他':'wood'};
 function initAudio(){
   try{
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if(!actx){
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      const comp = actx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+      master = actx.createGain(); master.gain.value = muted ? 0 : 0.9;
+      sfx = actx.createGain(); musicBus = actx.createGain(); musicBus.gain.value = 0.32;
+      sfx.connect(master); musicBus.connect(master); master.connect(comp).connect(actx.destination);
+      noise = actx.createBuffer(1, actx.sampleRate*0.5, actx.sampleRate);
+      const d = noise.getChannelData(0); for(let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+    }
     actx.resume();
-    if(!noise){ noise = actx.createBuffer(1, actx.sampleRate*0.12, actx.sampleRate); const d = noise.getChannelData(0); for(let i=0;i<d.length;i++) d[i] = (Math.random()*2-1) * (1 - i/d.length)**3; }
   }catch(e){ actx = null; }
 }
-function tone(f, dur, type='sine', vol=.3, slide){
-  if(!actx) return; const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+function setMuted(m){
+  muted = m; try{ localStorage.setItem('chopAnything.muted', m ? '1' : '0'); }catch(e){}
+  if(master) master.gain.setTargetAtTime(m ? 0 : 0.9, actx.currentTime, 0.02);
+  const b = $('muteBtn'); b.textContent = m ? '聲音：關' : '聲音：開'; b.setAttribute('aria-pressed', m);
+}
+function env(g, t, a, peak, dur){ g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
+function tone(f, dur, type='sine', vol=.3, slide, when, out){
+  if(!actx) return; const t = when || actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t); if(slide) o.frequency.exponentialRampToValueAtTime(slide, t+dur);
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t+dur);
-  o.connect(g).connect(actx.destination); o.start(t); o.stop(t+dur);
+  env(g, t, 0.004, vol, dur); o.connect(g).connect(out || sfx); o.start(t); o.stop(t+dur+0.02);
 }
-function chopSound(){
-  if(!actx) return; const t = actx.currentTime;
-  const s = actx.createBufferSource(); s.buffer = noise; s.playbackRate.value = 0.8 + Math.random()*0.5;
-  const f = actx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2200 + Math.random()*1200;
-  const g = actx.createGain(); g.gain.value = .5;
-  s.connect(f).connect(g).connect(actx.destination); s.start(t);
-  tone(140, .08, 'sine', .35, 60);
+function burst(type, freq, q, vol, dur, when, out, rate=1){
+  if(!actx) return; const t = when || actx.currentTime;
+  const s = actx.createBufferSource(); s.buffer = noise; s.playbackRate.value = rate;
+  const f = actx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+  const g = actx.createGain(); env(g, t, 0.002, vol, dur);
+  s.connect(f).connect(g).connect(out || sfx); s.start(t, Math.random()*0.3); s.stop(t + dur + 0.02);
 }
+function chopSound(kind, combo){
+  if(!actx) return; const t = actx.currentTime, up = 1 + Math.min(combo, 30)*0.012, r = () => 0.92 + Math.random()*0.16;
+  if(kind === 'veg'){            // 脆脆的切菜聲
+    burst('bandpass', 3800*r()*up, 1.2, .55, .06); burst('highpass', 6000, .7, .25, .03);
+    burst('lowpass', 900, 1, .35, .09); tone(170*up, .07, 'sine', .4, 70);
+  } else if(kind === 'metal'){   // 金屬鏗鏘
+    burst('highpass', 4500, .8, .35, .05);
+    [620, 1013, 1587].forEach((f, i) => tone(f*r()*up, .22 - i*.05, 'sine', .13 - i*.03));
+    tone(110, .09, 'triangle', .35, 55);
+  } else if(kind === 'wood'){    // 木頭咚咚
+    burst('bandpass', 1100*r()*up, 2.5, .5, .07); tone(240*up*r(), .1, 'triangle', .35, 130); tone(90, .08, 'sine', .3, 50);
+  } else {                       // 軟軟的（麵包、沙發）
+    burst('lowpass', 700*r(), 1, .6, .1); burst('bandpass', 2000, .8, .18, .05); tone(120*up, .1, 'sine', .4, 55);
+  }
+  tone(2400*up, .015, 'square', .05);   // 刀碰砧板的小喀聲
+}
+function sndDone(){ if(!actx) return; const t = actx.currentTime; [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => { tone(f, .22, 'triangle', .16, 0, t + i*.06); tone(f*2, .12, 'sine', .05, 0, t + i*.06); }); burst('highpass', 8000, .5, .12, .25, t + .18); }
+function sndCount(go){ if(!actx) return; tone(go ? 880 : 440, go ? .5 : .18, 'triangle', .22); tone(go ? 1760 : 880, go ? .4 : .12, 'sine', .07); if(go) burst('highpass', 5000, .5, .15, .3); }
+function sndEnd(){ if(!actx) return; const t = actx.currentTime; [784, 659, 523, 392].forEach((f, i) => tone(f, .25, 'triangle', .15, 0, t + i*.11)); }
+function sndWhiff(){ burst('bandpass', 1800, .8, .1, .08, 0, 0, 1.5); }
+
+/* 背景音樂：每 25ms 往前排程，Am–F–C–G 循環，最後 10 秒加快 */
+let musicTimer = null, mStep = 0, mNext = 0, bpm = 124;
+const PROG = [[45, 57, 60, 64], [41, 57, 60, 65], [48, 55, 60, 64], [43, 55, 59, 62]];
+const hz = m => 440 * 2 ** ((m - 69) / 12);
+function musicStep(i, t){
+  const bar = PROG[Math.floor(i / 16) % 4], s = i % 16, out = musicBus;
+  if(s % 4 === 0){ const o = actx.createOscillator(), g = actx.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + .16); env(g, t, .002, .9, .2); o.connect(g).connect(out); o.start(t); o.stop(t + .22); }
+  if(s % 4 === 2) burst('highpass', 7500, .7, .22, .05, t, out);
+  else if(s % 2 === 1) burst('highpass', 9000, .7, .07, .03, t, out);
+  if(s === 4 || s === 12) burst('bandpass', 1800, .9, .3, .12, t, out);
+  if([0, 3, 6, 8, 11, 14].includes(s)){
+    const o = actx.createOscillator(), f = actx.createBiquadFilter(), g = actx.createGain();
+    o.type = 'sawtooth'; o.frequency.value = hz(bar[0] + (s === 14 ? 12 : 0)); f.type = 'lowpass'; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(220, t + .15);
+    env(g, t, .005, .35, .17); o.connect(f).connect(g).connect(out); o.start(t); o.stop(t + .2);
+  }
+  if(s === 2 || s === 10 || s === 7) bar.slice(1).forEach(n => tone(hz(n + 12), .12, 'triangle', .05, 0, t, out));
+  if(s % 2 === 0 && Math.floor(i / 32) % 2 === 1){ const arp = [...bar.slice(1), bar[1] + 12]; tone(hz(arp[(s / 2) % 4] + 24), .08, 'square', .025, 0, t, out); }
+}
+function startMusic(){
+  if(!actx || musicTimer) return; mStep = 0; mNext = actx.currentTime + .05; bpm = 124;
+  musicBus.gain.cancelScheduledValues(actx.currentTime); musicBus.gain.setValueAtTime(.32, actx.currentTime);
+  musicTimer = setInterval(() => { while(mNext < actx.currentTime + .12){ musicStep(mStep++, mNext); mNext += 60 / bpm / 4; } }, 25);
+}
+function stopMusic(){ if(musicTimer){ clearInterval(musicTimer); musicTimer = null; } }
 
 /* ---------- 遊戲狀態 ---------- */
 let phase = 'menu', cur = null, deck = [], score = 0, chops = 0, done = 0, doneNames = [];
@@ -431,7 +491,7 @@ function updateProg(){ $('progFill').style.width = (cur.left / cur.def.hp * 100)
 function show(id){ ['menu','count','hud','over','board'].forEach(k => $(k).hidden = k !== id); }
 
 function toMenu(){
-  phase = 'menu'; clearFx(); nextItem(false); show('menu');
+  stopMusic(); phase = 'menu'; clearFx(); nextItem(false); show('menu');
   $('bestMenu').textContent = best; if(!playerName) $('nameIn').focus();
 }
 function startCountdown(){
@@ -447,7 +507,7 @@ function startCountdown(){
     if(phase !== 'count') return;
     const n = $('num'); n.textContent = seq[i]; n.classList.toggle('go', i === 3);
     n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop');
-    if(i < 3) tone(520, .15, 'square', .12); else tone(1040, .35, 'square', .14);
+    sndCount(i === 3);
     if(++i < seq.length) setTimeout(step, 1000);
     else setTimeout(startPlay, 450);
   };
@@ -455,7 +515,7 @@ function startCountdown(){
 }
 function startPlay(){
   if(phase !== 'count') return;
-  phase = 'play'; endAt = performance.now() + GAME_TIME*1000; show('hud');
+  phase = 'play'; endAt = performance.now() + GAME_TIME*1000; show('hud'); startMusic();
 }
 function endGame(){
   phase = 'over';
@@ -465,7 +525,7 @@ function endGame(){
   $('newBest').textContent = isBest && score > 0 ? '新紀錄！' : '最高分 ' + best;
   $('eaten').textContent = doneNames.length ? '你切了：' + doneNames.join('、') : '一樣都還沒切完，再快一點！';
   saveScores();
-  show('over'); tone(660,.15,'square',.12); setTimeout(()=>tone(440,.3,'square',.12),160);
+  show('over'); stopMusic(); sndEnd();
   setTimeout(() => $('againBtn').focus(), 50);
 }
 
@@ -482,7 +542,7 @@ function chop(){
   if(phase !== 'play') return;
   knifeDrop = 1;
   const btn = $('chopBtn'); btn.classList.add('down'); setTimeout(() => btn.classList.remove('down'), 60);
-  if(!cur || cur.entering){ tone(900,.04,'triangle',.05); return; }
+  if(!cur || cur.entering){ sndWhiff(); return; }
   const now = performance.now();
   combo = now - lastTap < 350 ? combo + 1 : 1; lastTap = now;
   taps.push(now); while(taps.length && now - taps[0] > 1000) taps.shift();
@@ -495,11 +555,11 @@ function chop(){
   slash.position.set(a, cur.top/2 + 0.1, 0.1); slash.scale.set(2.6, cur.top + 0.8, 1); slash.material.opacity = 0.85;
   floatText('+' + (10*mult), a, cur.top + 0.2);
   score += 10 * mult; chops++;
-  chopSound(); shake = Math.min(shake + 0.06, 0.18);
+  chopSound(SND[cur.def.name] || 'veg', combo); shake = Math.min(shake + 0.06, 0.18);
   const c = $('combo'); c.textContent = combo >= 5 ? `${combo} 連擊 ×${mult}` : ''; c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
   if(last){
     const bonus = cur.def.hp * 5 * mult; score += bonus; done++; doneNames.push(cur.def.name);
-    flash(); toast(`${cur.def.name} 切完！+${bonus}`); tone(880,.12,'square',.1); setTimeout(()=>tone(1320,.18,'square',.1),90);
+    flash(); toast(`${cur.def.name} 切完！+${bonus}`); sndDone();
     $('done').textContent = done;
     nextItem(true);
   } else updateProg();
@@ -608,6 +668,8 @@ $('tabAll').addEventListener('click', () => { tab = 'all'; renderBoard(); });
 $('tabMe').addEventListener('click', () => { tab = 'me'; renderBoard(); });
 
 $('startBtn').addEventListener('click', tryStart);
+$('muteBtn').addEventListener('click', () => { initAudio(); setMuted(!muted); });
+setMuted(muted);
 $('againBtn').addEventListener('click', startCountdown);
 $('homeBtn').addEventListener('click', toMenu);
 $('chopBtn').addEventListener('pointerdown', e => { e.preventDefault(); chop(); });
@@ -678,6 +740,7 @@ function loop(){
     const left = Math.max(0, (endAt - performance.now())/1000);
     $('time').textContent = left.toFixed(1);
     $('tStat').classList.toggle('low', left < 5);
+    bpm = left < 10 ? 150 : 124;
     if(performance.now() - lastTap > 400 && combo){ combo = 0; $('combo').textContent = ''; }
     if(left <= 0) endGame();
   }
