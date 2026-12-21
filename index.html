@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>什麼都能切</title>
+<meta name="claude:search" content="一款 3D 連點切菜小遊戲：輸入名字、按下開始、倒數三秒後，在 30 秒內狂按「切！」按鈕，把砧板上的東西一刀一刀切成片。要切的不只是蔬菜水果，還有電視、沙發、冰箱、椅子、吉他等任何物品。黃色磁磚廚房風格，計分、連擊、每秒刀數紀錄與玩家排行榜。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--wall:#ffd23f;--tile:#f5c31f;--ink:#1d1a16;--red:#e63b2e;--white:#fffaf0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;color:var(--ink);
+ background:var(--wall);
+ background-image:linear-gradient(var(--tile) 3px,transparent 3px),linear-gradient(90deg,var(--tile) 3px,transparent 3px);
+ background-size:64px 64px;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;display:block}
+.layer{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.layer[hidden]{display:none}
+.layer>*{pointer-events:auto}
+button{font:inherit;cursor:pointer;border:0;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
+
+/* 開始畫面 */
+#menu{justify-content:space-between;padding:clamp(24px,6vh,64px) 16px clamp(24px,5vh,48px)}
+#menu .top{text-align:center}
+h1{margin:0;font-weight:900;font-size:clamp(44px,11vw,96px);line-height:1.05;color:var(--ink);
+ text-shadow:4px 4px 0 var(--white),8px 8px 0 var(--red)}
+.sub{margin:14px auto 0;max-width:30em;font-size:17px;font-weight:500;background:var(--white);padding:6px 14px;border-radius:999px;border:3px solid var(--ink)}
+.bottom{display:flex;flex-direction:column;align-items:center;gap:12px;background:var(--white);border:4px solid var(--ink);border-radius:24px;padding:14px clamp(16px,4vw,32px) 16px;box-shadow:0 8px 0 var(--ink)}
+@media(max-height:700px){h1{font-size:clamp(40px,9vh,80px)}.sub{margin-top:8px;font-size:15px}#startBtn{padding:10px 56px}}
+#startBtn{font-weight:900;font-size:clamp(30px,7vw,44px);letter-spacing:.1em;color:var(--white);background:var(--red);
+ padding:18px 64px;border-radius:24px;border:5px solid var(--ink);box-shadow:0 10px 0 var(--ink);transition:transform .08s,box-shadow .08s;
+ animation:bob 1.4s ease-in-out infinite}
+#startBtn:hover{background:#ff4a3b}
+#startBtn:active{transform:translateY(8px);box-shadow:0 2px 0 var(--ink);animation:none}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.hint{font-size:15px;font-weight:500;background:var(--ink);color:var(--white);padding:4px 12px;border-radius:8px}
+#bestMenu{font-weight:900}
+
+/* 倒數 */
+#count{justify-content:center}
+#num{font-weight:900;font-size:min(40vw,260px);line-height:1;color:var(--white);
+ -webkit-text-stroke:8px var(--ink);paint-order:stroke fill;text-shadow:0 12px 0 var(--ink)}
+#num.go{color:var(--red)}
+.pop{animation:pop .9s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{0%{transform:scale(2.4);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(.8);opacity:0}}
+
+/* 遊戲中 HUD */
+#hud{justify-content:space-between;padding:12px 12px max(20px,env(safe-area-inset-bottom))}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%;max-width:720px}
+.stat{background:var(--white);border:3px solid var(--ink);border-radius:14px;padding:4px 14px;text-align:center;flex:1 1 90px}
+.stat b{display:block;font-weight:900;font-size:clamp(24px,5vw,34px);line-height:1.15;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;font-weight:500}
+#tStat.low b{color:var(--red)}
+.item{margin-top:10px;width:100%;max-width:420px;text-align:center}
+#itemName{display:inline-block;font-weight:900;font-size:22px;background:var(--ink);color:var(--white);padding:2px 16px;border-radius:10px}
+.prog{margin-top:6px;height:14px;border:3px solid var(--ink);border-radius:99px;background:var(--white);overflow:hidden}
+#progFill{height:100%;width:100%;background:var(--red);transition:width .08s}
+#combo{font-weight:900;font-size:26px;color:var(--red);-webkit-text-stroke:5px var(--white);paint-order:stroke fill;height:36px;margin-top:4px}
+#combo.bump{animation:bump .15s}
+@keyframes bump{50%{transform:scale(1.3)}}
+.chopWrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+#chopBtn{width:clamp(120px,30vw,160px);aspect-ratio:1;border-radius:50%;background:var(--red);color:var(--white);
+ font-weight:900;font-size:clamp(40px,10vw,56px);border:6px solid var(--ink);box-shadow:0 10px 0 var(--ink);transition:transform .04s,box-shadow .04s}
+#chopBtn.down{transform:translateY(8px);box-shadow:0 2px 0 var(--ink);background:#c92a1f}
+#toast{position:fixed;top:42%;left:50%;transform:translate(-50%,-50%);font-weight:900;font-size:clamp(24px,6vw,40px);white-space:nowrap;
+ color:var(--white);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;pointer-events:none;opacity:0}
+#toast.show{animation:toast 1s ease-out}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%)}}
+
+/* 結算 */
+#over{justify-content:center;padding:16px;background:rgba(29,26,22,.55)}
+.card{background:var(--white);border:5px solid var(--ink);border-radius:24px;box-shadow:0 12px 0 var(--ink);padding:24px clamp(18px,5vw,40px);width:min(440px,100%);text-align:center}
+.card h2{margin:0;font-weight:900;font-size:clamp(36px,9vw,52px);line-height:1.05;color:var(--red)}
+#newBest{font-weight:900;margin:6px 0 0;min-height:1.5em}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.grid div{background:var(--wall);border:3px solid var(--ink);border-radius:14px;padding:8px}
+.grid b{display:block;font-weight:900;font-size:30px;line-height:1.2}
+.grid span{font-size:14px;font-weight:500}
+#eaten{font-size:15px;margin:0 0 16px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btns button{font-weight:900;font-size:20px;padding:12px 24px;border-radius:16px;border:4px solid var(--ink);box-shadow:0 6px 0 var(--ink);min-height:44px}
+.btns button:active{transform:translateY(5px);box-shadow:0 1px 0 var(--ink)}
+#againBtn{background:var(--red);color:var(--white)}
+#homeBtn{background:var(--white);color:var(--ink)}
+.name{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:900;font-size:15px}
+#nameIn{font:900 20px "Noto Sans TC",sans-serif;text-align:center;width:min(300px,80vw);padding:10px 14px;border:4px solid var(--ink);border-radius:14px;background:var(--white);color:var(--ink)}
+#nameIn:focus{outline:4px solid var(--red);outline-offset:2px}
+#nameIn.need{animation:shakeX .35s;border-color:var(--red)}
+@keyframes shakeX{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.ghost{font-weight:900;font-size:17px;background:var(--white);color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:6px 18px;min-height:44px}
+#board{justify-content:center;padding:16px;background:rgba(29,26,22,.55)}
+.lb{max-height:calc(100vh - 32px);display:flex;flex-direction:column}
+.tabs{display:flex;gap:6px;justify-content:center;margin:12px 0 8px}
+.tabs button{font-weight:900;font-size:16px;padding:6px 16px;border-radius:10px;border:3px solid var(--ink);background:var(--white);color:var(--ink);min-height:44px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--white)}
+#lbList{list-style:none;margin:0;padding:0;overflow-y:auto;text-align:start;min-height:120px}
+#lbList li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border-bottom:2px dashed #d9cdb5;font-size:17px}
+#lbList li b{font-weight:900;font-variant-numeric:tabular-nums}
+#lbList li .r{font-weight:900;text-align:center;border-radius:8px;background:var(--wall)}
+#lbList li:nth-child(1) .r{background:var(--red);color:var(--white)}
+#lbList li.me{background:#fff0b8}
+#lbList li .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lbList li small{display:block;font-size:13px;color:#6b6257;font-weight:500}
+#lbList .empty{display:block;text-align:center;border:0;color:#6b6257}
+#lbNote{font-size:14px;color:#6b6257;margin:10px 0 14px;min-height:1em}
+#rankMsg{font-weight:900;font-size:18px;margin:4px 0 0;min-height:1.4em}
+#board2Btn{background:var(--wall);color:var(--ink)}
+#loading{position:fixed;inset:auto 0 50%;text-align:center;font-weight:900;font-size:20px}
+@media (prefers-reduced-motion:reduce){#startBtn,.pop,#toast.show,#combo.bump{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<div id="loading">正在把刀磨利…</div>
+
+<section id="menu" class="layer" hidden>
+  <div class="top">
+    <h1>什麼都能切</h1>
+    <p class="sub">電視、沙發、西瓜、冰箱…上了砧板就是菜。30 秒內狂按，能切多少切多少！</p>
+  </div>
+  <div class="bottom">
+    <label class="name" for="nameIn">你的名字
+      <input id="nameIn" type="text" maxlength="12" placeholder="輸入名字上排行榜" autocomplete="nickname" enterkeyhint="go">
+    </label>
+    <button id="startBtn" type="button">開始</button>
+    <button id="boardBtn" class="ghost" type="button">排行榜</button>
+    <span class="hint">按「切！」或空白鍵連點 · 最高分 <span id="bestMenu">0</span></span>
+  </div>
+</section>
+
+<section id="count" class="layer" hidden><div id="num">3</div></section>
+
+<section id="hud" class="layer" hidden>
+  <div style="width:100%;display:flex;flex-direction:column;align-items:center">
+    <div class="bar">
+      <div class="stat" id="tStat"><b id="time">30.0</b><span>剩餘秒數</span></div>
+      <div class="stat"><b id="score">0</b><span>分數</span></div>
+      <div class="stat"><b id="done">0</b><span>切完</span></div>
+    </div>
+    <div class="item">
+      <span id="itemName">胡蘿蔔</span>
+      <div class="prog"><div id="progFill"></div></div>
+      <div id="combo"></div>
+    </div>
+  </div>
+  <div class="chopWrap">
+    <button id="chopBtn" type="button" aria-label="切">切！</button>
+  </div>
+</section>
+<div id="toast"></div>
+
+<section id="board" class="layer" hidden>
+  <div class="card lb">
+    <h2>排行榜</h2>
+    <div class="tabs" role="tablist">
+      <button id="tabAll" type="button" role="tab" aria-selected="true">所有玩家</button>
+      <button id="tabMe" type="button" role="tab" aria-selected="false">這台裝置</button>
+    </div>
+    <ol id="lbList"></ol>
+    <p id="lbNote"></p>
+    <div class="btns"><button id="lbClose" type="button">關閉</button></div>
+  </div>
+</section>
+
+<section id="over" class="layer" hidden>
+  <div class="card">
+    <h2>時間到！</h2>
+    <p id="newBest"></p>
+    <p id="rankMsg"></p>
+    <div class="grid">
+      <div><b id="rScore">0</b><span>分數</span></div>
+      <div><b id="rDone">0</b><span>切完的東西</span></div>
+      <div><b id="rChops">0</b><span>總刀數</span></div>
+      <div><b id="rCps">0</b><span>最快每秒刀數</span></div>
+    </div>
+    <p id="eaten"></p>
+    <div class="btns">
+      <button id="againBtn" type="button">再玩一次</button>
+      <button id="homeBtn" type="button">回主畫面</button>
+      <button id="board2Btn" type="button">排行榜</button>
+    </div>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script>
+{
+const T = THREE, $ = id => document.getElementById(id);
+const GAME_TIME = 30;
+
+/* ---------- 場景 ---------- */
+const renderer = new T.WebGLRenderer({antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.localClippingEnabled = true;
+document.body.prepend(renderer.domElement);
+const scene = new T.Scene();
+const camera = new T.PerspectiveCamera(40, 1, 0.1, 100);
+const camBase = new T.Vector3();
+scene.add(new T.HemisphereLight(0xfff6e0, 0x6b4a2b, 0.75));
+const sun = new T.DirectionalLight(0xffffff, 0.85); sun.position.set(3, 6, 5); scene.add(sun);
+const rim = new T.DirectionalLight(0xffe0b0, 0.35); rim.position.set(-4, 3, -3); scene.add(rim);
+
+const mat = (c, o={}) => new T.MeshStandardMaterial(Object.assign({color:c, roughness:.55, metalness:0, side:T.DoubleSide}, o));
+function add(g, geo, c, x=0, y=0, z=0, o){ const m = new T.Mesh(geo, c.isMaterial ? c : mat(c, o)); m.position.set(x,y,z); g.add(m); return m; }
+const box = (g,w,h,d,c,x,y,z,o) => add(g,new T.BoxGeometry(w,h,d),c,x,y,z,o);
+const cyl = (g,rt,rb,h,c,x,y,z,o,seg=24) => add(g,new T.CylinderGeometry(rt,rb,h,seg),c,x,y,z,o);
+const sph = (g,r,c,x,y,z,o) => add(g,new T.SphereGeometry(r,32,20),c,x,y,z,o);
+
+// 砧板與檯面
+const tc = document.createElement('canvas'); tc.width = tc.height = 128;
+{ const x = tc.getContext('2d'); x.fillStyle = '#f2bd12'; x.fillRect(0,0,128,128); x.fillStyle = '#ffd23f'; x.fillRect(4,4,120,120); }
+const tileTex = new T.CanvasTexture(tc); tileTex.wrapS = tileTex.wrapT = T.RepeatWrapping; tileTex.repeat.set(100, 50);
+tileTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+const wall = new T.Mesh(new T.PlaneGeometry(80, 40), new T.MeshBasicMaterial({map:tileTex})); wall.position.set(0, 18, -5); scene.add(wall);
+scene.background = new T.Color(0xffd23f);
+const counter = new T.Mesh(new T.BoxGeometry(80, 1, 40), mat(0xf4efe4, {side:T.FrontSide})); counter.position.set(0,-0.8,15); scene.add(counter);
+const lip = new T.Mesh(new T.BoxGeometry(80, 0.12, 0.3), mat(0xe2d9c8, {side:T.FrontSide})); lip.position.set(0,-0.3,-4.85); scene.add(lip);
+const board = new T.Group(); scene.add(board);
+box(board, 6.4, 0.3, 3.6, 0xc8894e, 0, -0.15, 0, {side:T.FrontSide});
+box(board, 6.4, 0.04, 3.6, 0xd99c5f, 0, 0.005, 0, {side:T.FrontSide, roughness:.8});
+cyl(board, 0.18, 0.18, 0.32, 0x7a4e2a, -2.9, -0.15, -1.4, {side:T.FrontSide});
+
+// 菜刀
+const knife = new T.Group(); scene.add(knife);
+box(knife, 0.06, 1.3, 1.9, 0xd8dde3, 0, 0.65, 0.1, {metalness:.85, roughness:.25});
+box(knife, 0.07, 0.22, 1.9, 0xa9b1ba, 0, 1.2, 0.1, {metalness:.85, roughness:.3});
+add(knife, new T.CylinderGeometry(0.09, 0.09, 0.08, 16), 0x707880, 0, 1.0, -0.55).rotation.z = Math.PI/2;
+const handle = cyl(knife, 0.13, 0.15, 1.3, 0x3a2416, 0, 1.0, 1.65); handle.rotation.x = Math.PI/2;
+knife.rotation.x = -0.12;
+
+/* ---------- 物品（全部用程式做的 3D 模型） ---------- */
+const ITEMS = [
+ {name:'胡蘿蔔', hp:8, fx:0xff8a1f, build(g){
+   const c = cyl(g,0.42,0.06,2.8,0xff7a12,0,0.42,0); c.rotation.z = Math.PI/2;
+   const i = cyl(g,0.25,0.03,2.7,0xffb14a,0,0.42,0); i.rotation.z = Math.PI/2;
+   for(let k=-1;k<=1;k++){ const l = cyl(g,0.02,0.1,0.9,0x2f9e3f,-1.7,0.55+k*0.12,k*0.15,null,8); l.rotation.z = Math.PI/2 + k*0.35; }
+ }},
+ {name:'西瓜', hp:14, fx:0xef3b4a, build(g){
+   const o = sph(g,1,0x2c8a3a,0,1,0); o.scale.set(1.35,1,1);
+   const s = sph(g,1.005,0x175c25,0,1,0,{wireframe:false}); s.scale.set(1.36,1.01,.4); s.material.color.set(0x1d6b2b);
+   const i = sph(g,0.93,0xef3b4a,0,1,0); i.scale.set(1.35,1,1);
+ }},
+ {name:'電視', hp:20, fx:0x3fc1ff, build(g){
+   box(g,3,1.8,0.32,0x24242a,0,1.35,0);
+   box(g,2.7,1.5,0.02,0x2aa8ff,0,1.35,0.17,{emissive:0x0a4c88,roughness:.2});
+   const bars=[0xffffff,0xffe14a,0x4ae3ff,0x4aff7a,0xff4ae0,0xff4a4a,0x4a5bff];
+   bars.forEach((c,k)=>box(g,0.38,0.9,0.02,c,-1.14+k*0.38,1.55,0.185,{emissive:c,emissiveIntensity:.35}));
+   box(g,0.3,0.4,0.2,0x24242a,0,0.25,0); box(g,1.4,0.08,0.6,0x24242a,0,0.04,0);
+   const a1 = cyl(g,0.02,0.02,1,0x999999,-0.4,2.55,0); a1.rotation.z = 0.5;
+   const a2 = cyl(g,0.02,0.02,1,0x999999,0.4,2.55,0); a2.rotation.z = -0.5;
+ }},
+ {name:'番茄', hp:6, fx:0xff2d2d, build(g){
+   const t = sph(g,0.95,0xe8231c,0,0.9,0); t.scale.set(1.1,.9,1);
+   const i = sph(g,0.82,0xff6a55,0,0.9,0); i.scale.set(1.1,.9,1);
+   cyl(g,0.05,0.07,0.3,0x2f8a35,0,1.8,0);
+   for(let k=0;k<5;k++){ const l = box(g,0.5,0.04,0.12,0x2f9e3f,0,1.72,0); l.rotation.y = k*1.25; l.position.x = Math.cos(k*1.25)*0.2; l.position.z = -Math.sin(k*1.25)*0.2; }
+ }},
+ {name:'沙發', hp:18, fx:0xe6553a, build(g){
+   box(g,3.2,0.6,1.4,0xd8442f,0,0.55,0);
+   box(g,3.2,1,0.4,0xd8442f,0,1.3,-0.5);
+   box(g,0.4,0.9,1.4,0xc23a27,-1.6,0.85,0); box(g,0.4,0.9,1.4,0xc23a27,1.6,0.85,0);
+   box(g,1.35,0.22,1,0xf07a5f,-0.7,0.96,0.15); box(g,1.35,0.22,1,0xf07a5f,0.7,0.96,0.15);
+   box(g,0.6,0.5,0.15,0xffd23f,-0.9,1.2,-0.22).rotation.z=.2;
+   [[-1.5,.6],[1.5,.6],[-1.5,-.6],[1.5,-.6]].forEach(([x,z])=>cyl(g,0.07,0.05,0.3,0x3a2416,x,0.12,z,null,10));
+   box(g,3.2,0.18,1.4,0xa8301f,0,0.32,0);
+ }},
+ {name:'吐司', hp:10, fx:0xf3dfb0, build(g){
+   box(g,2.8,1,1.3,0xb8742e,0,0.5,0);
+   const top = cyl(g,0.75,0.75,2.8,0xa8661f,0,1.0,0); top.rotation.z = Math.PI/2; top.scale.set(1,1,.87);
+   box(g,2.82,0.85,1.12,0xf6e3b4,0,0.52,0);
+   const it = cyl(g,0.62,0.62,2.82,0xf6e3b4,0,1.0,0); it.rotation.z = Math.PI/2; it.scale.set(1,1,.9);
+ }},
+ {name:'冰箱', hp:22, fx:0xbfe8ff, build(g){
+   box(g,1.6,3.2,1.3,0xf4f7fa,0,1.6,0,{roughness:.3});
+   box(g,1.62,0.04,1.32,0x9aa4ad,0,2.1,0);
+   box(g,0.08,0.5,0.1,0x9aa4ad,0.62,2.45,0.7,{metalness:.7}); box(g,0.08,0.9,0.1,0x9aa4ad,0.62,1.55,0.7,{metalness:.7});
+   box(g,1.4,3,1.1,0xbfe8ff,0,1.6,0);
+   box(g,0.3,0.3,0.02,0xff4a6a,-0.4,2.6,0.66); box(g,0.22,0.22,0.02,0x4ab8ff,-0.1,1.4,0.66);
+ }},
+ {name:'鳳梨', hp:12, fx:0xffd23f, build(g){
+   const b = sph(g,0.8,0xc98a1c,0,0.8,0); b.scale.set(1.6,1,1);
+   const i = sph(g,0.7,0xffe14a,0,0.8,0); i.scale.set(1.6,1,1);
+   for(let k=0;k<7;k++){ const a = k/7*Math.PI*2; const l = cyl(g,0.01,0.14,1.1,0x3f9e3a,-1.6,0.8+Math.sin(a)*0.15,Math.cos(a)*0.15,null,6); l.rotation.z = Math.PI/2 + Math.sin(a)*0.5; l.rotation.x = Math.cos(a)*0.5; }
+ }},
+ {name:'木椅', hp:12, fx:0xc8894e, build(g){
+   box(g,1.6,0.16,1.4,0xa8652f,0,1.1,0);
+   [[-0.7,.6],[0.7,.6],[-0.7,-.6],[0.7,-.6]].forEach(([x,z])=>box(g,0.14,1.1,0.14,0x8a4e22,x,0.55,z));
+   box(g,0.14,1.4,0.14,0x8a4e22,-0.7,1.85,-0.6); box(g,0.14,1.4,0.14,0x8a4e22,0.7,1.85,-0.6);
+   box(g,1.54,0.3,0.1,0xa8652f,0,2.3,-0.6); box(g,1.54,0.18,0.1,0xa8652f,0,1.8,-0.6);
+ }},
+ {name:'檯燈', hp:10, fx:0xfff2a0, build(g){
+   cyl(g,0.7,0.8,0.2,0x2d6fd6,0,0.1,0);
+   cyl(g,0.06,0.06,1.8,0xdfe3e8,0,1.1,0,{metalness:.7});
+   cyl(g,0.5,1.1,0.9,0x3d86ff,0,2.1,0);
+   sph(g,0.3,0xfff2a0,0,1.85,0,{emissive:0xfff2a0,emissiveIntensity:.9});
+ }},
+ {name:'吉他', hp:14, fx:0xe0a050, build(g){
+   const b1 = add(g,new T.CylinderGeometry(0.85,0.85,0.4,32),0xd88a2a,-0.6,0.42,0); b1.rotation.x = Math.PI/2; b1.scale.set(1,1,1);
+   const b2 = add(g,new T.CylinderGeometry(0.65,0.65,0.4,32),0xd88a2a,0.4,0.42,0); b2.rotation.x = Math.PI/2;
+   const h = add(g,new T.CylinderGeometry(0.25,0.25,0.42,24),0x2a1608,-0.1,0.42,0); h.rotation.x = Math.PI/2;
+   box(g,2,0.22,0.12,0x5a3414,1.8,0.42,0.12);
+   box(g,0.5,0.34,0.12,0x2a1608,3,0.42,0.12);
+   for(let k=0;k<4;k++) box(g,3.4,0.015,0.015,0xeeeeee,1.4,0.36+k*0.04,0.2);
+ }},
+ {name:'馬克杯', hp:7, fx:0x4ab8ff, build(g){
+   cyl(g,0.7,0.65,1.5,0x2aa8ff,0,0.75,0,null,32);
+   cyl(g,0.6,0.58,1.4,0x6b3a1a,0,0.8,0,null,32);
+   const t = add(g,new T.TorusGeometry(0.4,0.1,12,24),0x2aa8ff,0.75,0.8,0); t.scale.set(1,1.1,1);
+ }},
+ {name:'香蕉', hp:8, fx:0xfff3a8, build(g){
+   const curve = new T.QuadraticBezierCurve3(new T.Vector3(-1.5,0.9,0), new T.Vector3(0,-0.1,0), new T.Vector3(1.5,0.9,0));
+   add(g,new T.TubeGeometry(curve,40,0.32,16),0xffd23f);
+   add(g,new T.TubeGeometry(curve,40,0.24,16),0xfff3c8);
+   cyl(g,0.08,0.1,0.3,0x6b4a1a,-1.6,1.05,0).rotation.z=.6;
+ }},
+];
+
+function buildItem(def){
+  const outer = new T.Group(), inner = new T.Group();
+  outer.add(inner); def.build(inner);
+  let b = new T.Box3().setFromObject(inner), s = b.getSize(new T.Vector3());
+  const k = Math.min(3.4/s.x, 2.6/s.y, 2.6/s.z, 1.3);
+  inner.scale.setScalar(k);
+  b = new T.Box3().setFromObject(inner); const c = b.getCenter(new T.Vector3());
+  inner.position.set(-c.x, -b.min.y + 0.02, -c.z);
+  b = new T.Box3().setFromObject(inner);
+  const plane = new T.Plane(new T.Vector3(-1,0,0), b.max.x + 1);
+  outer.traverse(o => { if(o.isMesh) o.material.clippingPlanes = [plane]; });
+  return {def, group:outer, plane, minX:b.min.x, maxX:b.max.x, top:b.max.y, cut:b.max.x + 0.001,
+          step:(b.max.x - b.min.x)/def.hp, left:def.hp, entering:true, t:0};
+}
+function disposeObj(o){ o.traverse(m => { if(m.isMesh){ m.geometry.dispose(); m.material.dispose(); } }); }
+
+/* ---------- 切片與碎屑 ---------- */
+const slices = [], bits = [];
+const bitGeo = new T.BoxGeometry(0.09,0.09,0.09);
+function makeSlice(it, a, b){
+  const clone = it.group.clone(true);
+  const lp = [new T.Plane(new T.Vector3(1,0,0), -a), new T.Plane(new T.Vector3(-1,0,0), b)];
+  const wp = lp.map(p => p.clone());
+  clone.traverse(o => { if(o.isMesh){ o.material = o.material.clone(); o.material.clippingPlanes = wp; } });
+  const pivot = new T.Group(); const cx = (a+b)/2, cy = it.top/2;
+  pivot.position.set(cx, cy, 0); clone.position.set(-cx, -cy, 0);
+  pivot.add(clone); scene.add(pivot);
+  const last = a <= it.minX;
+  slices.push({pivot, clone, lp, wp, life:0, vx: last ? 0.6 : 2.2 + Math.random()*1.5, vy: 1.6 + Math.random(), vz:(Math.random()-.5)*1.2,
+               rz: -(2 + Math.random()*3), rx:(Math.random()-.5)*2});
+  for(let i=0;i<7;i++){
+    const m = new T.Mesh(bitGeo, mat(it.def.fx));
+    m.position.set(b, 0.2 + Math.random()*it.top*0.8, (Math.random()-.5)*1.6);
+    scene.add(m);
+    bits.push({m, v:new T.Vector3(0.5+Math.random()*3, 1.5+Math.random()*3, (Math.random()-.5)*3), life:0});
+  }
+}
+function clearFx(){
+  slices.forEach(s => { scene.remove(s.pivot); s.clone.traverse(m => m.isMesh && m.material.dispose()); }); slices.length = 0;
+  bits.forEach(b => { scene.remove(b.m); b.m.material.dispose(); }); bits.length = 0;
+}
+
+/* ---------- 聲音 ---------- */
+let actx = null, noise = null;
+function initAudio(){
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    actx.resume();
+    if(!noise){ noise = actx.createBuffer(1, actx.sampleRate*0.12, actx.sampleRate); const d = noise.getChannelData(0); for(let i=0;i<d.length;i++) d[i] = (Math.random()*2-1) * (1 - i/d.length)**3; }
+  }catch(e){ actx = null; }
+}
+function tone(f, dur, type='sine', vol=.3, slide){
+  if(!actx) return; const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if(slide) o.frequency.exponentialRampToValueAtTime(slide, t+dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t+dur);
+  o.connect(g).connect(actx.destination); o.start(t); o.stop(t+dur);
+}
+function chopSound(){
+  if(!actx) return; const t = actx.currentTime;
+  const s = actx.createBufferSource(); s.buffer = noise; s.playbackRate.value = 0.8 + Math.random()*0.5;
+  const f = actx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2200 + Math.random()*1200;
+  const g = actx.createGain(); g.gain.value = .5;
+  s.connect(f).connect(g).connect(actx.destination); s.start(t);
+  tone(140, .08, 'sine', .35, 60);
+}
+
+/* ---------- 遊戲狀態 ---------- */
+let phase = 'menu', cur = null, deck = [], score = 0, chops = 0, done = 0, doneNames = [];
+let endAt = 0, combo = 0, lastTap = 0, taps = [], maxCps = 0, shake = 0, knifeDrop = 0, knifeX = 0;
+let best = 0; try{ best = +localStorage.getItem('chopAnything.best') || 0; }catch(e){}
+$('bestMenu').textContent = best;
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j = Math.random()*(i+1)|0; [a[i],a[j]] = [a[j],a[i]]; } return a; }
+function nextItem(fromLeft = true){
+  if(cur){ scene.remove(cur.group); disposeObj(cur.group); }
+  if(!deck.length) deck = shuffle(ITEMS.slice());
+  cur = buildItem(deck.pop());
+  cur.group.position.x = fromLeft ? -9 : 0;
+  if(!fromLeft) cur.entering = false;
+  scene.add(cur.group);
+  $('itemName').textContent = cur.def.name;
+  updateProg();
+}
+function updateProg(){ $('progFill').style.width = (cur.left / cur.def.hp * 100) + '%'; }
+
+function show(id){ ['menu','count','hud','over','board'].forEach(k => $(k).hidden = k !== id); }
+
+function toMenu(){
+  phase = 'menu'; clearFx(); nextItem(false); show('menu');
+  $('bestMenu').textContent = best; if(!playerName) $('nameIn').focus();
+}
+function startCountdown(){
+  initAudio(); clearFx();
+  score = chops = done = 0; doneNames = []; combo = 0; taps = []; maxCps = 0;
+  deck = shuffle(ITEMS.slice()); nextItem(false);
+  cur.group.rotation.y = 0;
+  $('score').textContent = 0; $('done').textContent = 0; $('time').textContent = GAME_TIME.toFixed(1); $('combo').textContent = '';
+  $('tStat').classList.remove('low');
+  phase = 'count'; show('count');
+  const seq = ['3','2','1','切！']; let i = 0;
+  const step = () => {
+    if(phase !== 'count') return;
+    const n = $('num'); n.textContent = seq[i]; n.classList.toggle('go', i === 3);
+    n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop');
+    if(i < 3) tone(520, .15, 'square', .12); else tone(1040, .35, 'square', .14);
+    if(++i < seq.length) setTimeout(step, 1000);
+    else setTimeout(startPlay, 450);
+  };
+  step();
+}
+function startPlay(){
+  if(phase !== 'count') return;
+  phase = 'play'; endAt = performance.now() + GAME_TIME*1000; show('hud');
+}
+function endGame(){
+  phase = 'over';
+  const isBest = score > best;
+  if(isBest){ best = score; try{ localStorage.setItem('chopAnything.best', best); }catch(e){} }
+  $('rScore').textContent = score; $('rDone').textContent = done; $('rChops').textContent = chops; $('rCps').textContent = maxCps;
+  $('newBest').textContent = isBest && score > 0 ? '新紀錄！' : '最高分 ' + best;
+  $('eaten').textContent = doneNames.length ? '你切了：' + doneNames.join('、') : '一樣都還沒切完，再快一點！';
+  saveScores();
+  show('over'); tone(660,.15,'square',.12); setTimeout(()=>tone(440,.3,'square',.12),160);
+  setTimeout(() => $('againBtn').focus(), 50);
+}
+
+function toast(txt){ const t = $('toast'); t.textContent = txt; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show'); }
+
+function chop(){
+  if(phase !== 'play') return;
+  knifeDrop = 1;
+  const btn = $('chopBtn'); btn.classList.add('down'); setTimeout(() => btn.classList.remove('down'), 60);
+  if(!cur || cur.entering){ tone(900,.04,'triangle',.05); return; }
+  const now = performance.now();
+  combo = now - lastTap < 350 ? combo + 1 : 1; lastTap = now;
+  taps.push(now); while(taps.length && now - taps[0] > 1000) taps.shift();
+  maxCps = Math.max(maxCps, taps.length);
+  const mult = Math.min(5, 1 + Math.floor(combo/10));
+  const last = cur.left <= 1;
+  const a = last ? cur.minX - 0.05 : cur.cut - cur.step;
+  makeSlice(cur, a, cur.cut + (cur.cut > cur.maxX ? 1 : 0));
+  cur.cut = a; cur.plane.constant = a; cur.left--;
+  score += 10 * mult; chops++;
+  chopSound(); shake = Math.min(shake + 0.06, 0.18);
+  const c = $('combo'); c.textContent = combo >= 5 ? `${combo} 連擊 ×${mult}` : ''; c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
+  if(last){
+    const bonus = cur.def.hp * 5 * mult; score += bonus; done++; doneNames.push(cur.def.name);
+    toast(`${cur.def.name} 切完！+${bonus}`); tone(880,.12,'square',.1); setTimeout(()=>tone(1320,.18,'square',.1),90);
+    $('done').textContent = done;
+    nextItem(true);
+  } else updateProg();
+  $('score').textContent = score;
+}
+
+/* ---------- 輸入 ---------- */
+/* ---------- 名字與排行榜 ---------- */
+const lsGet = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
+const lsSet = (k, v) => { try{ localStorage.setItem(k, v); }catch(e){} };
+const cleanName = v => v.replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12);
+let playerName = cleanName(lsGet('chopAnything.name') || '');
+$('nameIn').value = playerName;
+$('nameIn').addEventListener('input', () => { playerName = cleanName($('nameIn').value); lsSet('chopAnything.name', playerName); });
+$('nameIn').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); tryStart(); } });
+function tryStart(){
+  playerName = cleanName($('nameIn').value);
+  if(!playerName){ const n = $('nameIn'); n.classList.remove('need'); void n.offsetWidth; n.classList.add('need'); n.focus(); return; }
+  lsSet('chopAnything.name', playerName); startCountdown();
+}
+
+let localRows = []; try{ localRows = JSON.parse(lsGet('chopAnything.local') || '[]'); if(!Array.isArray(localRows)) localRows = []; }catch(e){ localRows = []; }
+/* 排行榜設定：填入 Supabase 的 Project URL 與 anon / publishable key（公開用的金鑰）。留空就只用玩家自己的裝置。 */
+const SUPABASE_URL = 'https://dqskygbnqseqyafscalb.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_XpH0MueRSL4m2ShpcZyEEQ_o5Kfdzvq';
+const online = !!(SUPABASE_URL && SUPABASE_KEY);
+let allRows = null, lbState = online ? 'loading' : 'none', tab = online ? 'all' : 'me', lastT = 0, backTo = 'menu', myOnline = null;
+
+function api(path, opt = {}){
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 10000);
+  return fetch(SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/' + path, Object.assign({signal:ctl.signal}, opt,
+    {headers:Object.assign({apikey:SUPABASE_KEY, 'Content-Type':'application/json'}, opt.headers || {})}))
+    .then(r => { if(!r.ok) throw new Error(r.status); return r.status === 201 || r.status === 204 ? null : r.json(); })
+    .finally(() => clearTimeout(t));
+}
+let loadingBoard = null;
+function loadBoard(){
+  if(!online) return Promise.resolve();
+  if(loadingBoard) return loadingBoard;
+  loadingBoard = api('scores?select=name,score,done,cps,created_at&order=score.desc&limit=300')
+    .then(rows => {
+      const seen = new Set(); allRows = [];
+      for(const r of rows){ const k = String(r.name); if(!seen.has(k)){ seen.add(k); allRows.push(r); } if(allRows.length >= 50) break; }
+      lbState = 'ok';
+    })
+    .catch(() => { lbState = 'error'; })
+    .finally(() => { loadingBoard = null; renderBoard(); if(!$('over').hidden) showRank(); });
+  return loadingBoard;
+}
+loadBoard();
+
+async function saveScores(){
+  lastT = Date.now(); myOnline = null;
+  const row = {name:playerName || '無名廚師', score, done, chops, cps:maxCps, at:lastT};
+  localRows.push(row); localRows.sort((a, b) => b.score - a.score); localRows = localRows.slice(0, 10);
+  lsSet('chopAnything.local', JSON.stringify(localRows));
+  $('rankMsg').textContent = '';
+  if(online && score > 0){
+    $('rankMsg').textContent = '上傳分數中…';
+    try{
+      await api('scores', {method:'POST', headers:{Prefer:'return=minimal'},
+        body:JSON.stringify({name:row.name, score, done, chops, cps:Math.min(maxCps, 40)})});
+      myOnline = row;
+      const r = await fetch(SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/scores?select=id&score=gt.' + score,
+        {method:'HEAD', headers:{apikey:SUPABASE_KEY, Prefer:'count=exact'}});
+      const total = +(r.headers.get('content-range') || '').split('/')[1];
+      if(Number.isFinite(total)) myOnline.rank = total + 1;
+    }catch(e){ myOnline = null; }
+    loadBoard();
+  }
+  showRank();
+}
+function showRank(){
+  if(myOnline && myOnline.rank){ $('rankMsg').textContent = `全世界第 ${myOnline.rank} 名！`; return; }
+  const n = localRows.findIndex(r => r.at === lastT) + 1;
+  $('rankMsg').textContent = n ? `這台裝置的第 ${n} 名` + (online && score > 0 ? '（排行榜暫時連不上）' : '') : '';
+}
+
+function li(rank, r, me){
+  const el = document.createElement('li'); if(me) el.className = 'me';
+  const a = document.createElement('span'); a.className = 'r'; a.textContent = rank;
+  const n = document.createElement('span'); n.className = 'n'; n.textContent = String(r.name || '無名廚師').slice(0, 12);
+  const sm = document.createElement('small'); sm.textContent = `切完 ${+r.done || 0} 樣 · 每秒 ${+r.cps || 0} 刀`; n.appendChild(sm);
+  const b = document.createElement('b'); b.textContent = +r.score || 0;
+  el.append(a, n, b); return el;
+}
+function renderBoard(){
+  const list = $('lbList'), note = $('lbNote');
+  $('tabAll').setAttribute('aria-selected', tab === 'all'); $('tabMe').setAttribute('aria-selected', tab === 'me');
+  list.textContent = ''; note.textContent = '';
+  let rows = [], meFn = () => false;
+  if(tab === 'all'){
+    if(lbState === 'none'){ note.textContent = '全世界排行榜還沒開放，你的分數會先存在「這台裝置」。'; }
+    else if(lbState === 'loading'){ note.textContent = '排行榜載入中…'; }
+    else if(lbState === 'slow' || lbState === 'error'){ note.textContent = '排行榜暫時連不上，等一下再看看。'; }
+    else { rows = allRows; meFn = r => myOnline && r.name === myOnline.name && +r.score === myOnline.score; note.textContent = '每個名字只列最高分，前 50 名。'; }
+  } else { rows = localRows; meFn = r => r.at === lastT; note.textContent = '只存在這台手機或電腦的前 10 名。'; }
+  if(!rows.length && (tab === 'me' || lbState === 'ok')){ const e = document.createElement('li'); e.className = 'empty'; e.textContent = '還沒有人上榜，快去切！'; list.appendChild(e); }
+  rows.forEach((r, i) => list.appendChild(li(i + 1, r, meFn(r))));
+}
+function openBoard(from){ backTo = from; loadBoard(); renderBoard(); show('board'); $('lbClose').focus(); }
+$('boardBtn').addEventListener('click', () => openBoard('menu'));
+$('board2Btn').addEventListener('click', () => openBoard('over'));
+$('lbClose').addEventListener('click', () => { if(backTo === 'menu') toMenu(); else show('over'); });
+$('tabAll').addEventListener('click', () => { tab = 'all'; renderBoard(); });
+$('tabMe').addEventListener('click', () => { tab = 'me'; renderBoard(); });
+
+$('startBtn').addEventListener('click', tryStart);
+$('againBtn').addEventListener('click', startCountdown);
+$('homeBtn').addEventListener('click', toMenu);
+$('chopBtn').addEventListener('pointerdown', e => { e.preventDefault(); chop(); });
+$('chopBtn').addEventListener('click', e => { if(e.detail === 0) chop(); }); // 鍵盤觸發
+renderer.domElement.addEventListener('pointerdown', () => chop());
+addEventListener('keydown', e => {
+  if(e.repeat) return;
+  if(phase === 'play' && (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyJ' || e.code === 'KeyF')){ e.preventDefault(); chop(); }
+  else if(e.code === 'Escape' && !$('board').hidden) $('lbClose').click();
+});
+addEventListener('contextmenu', e => phase === 'play' && e.preventDefault());
+
+/* ---------- 版面 ---------- */
+function resize(){
+  const w = innerWidth, h = innerHeight, asp = w/h;
+  renderer.setSize(w, h); camera.aspect = asp;
+  const dist = asp < 1.1 ? 7.6 / Math.max(asp, 0.45) * 0.95 : 8;
+  camera.fov = 40; camBase.set(dist*0.38, 3.4 + dist*0.3, dist);
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+/* ---------- 主迴圈 ---------- */
+const clock = new T.Clock(), look = new T.Vector3(0.2, 0.6, 0);
+function loop(){
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  if(cur){
+    if(phase === 'menu'){ cur.group.rotation.y = Math.sin(t*0.6)*0.6; }
+    if(cur.entering){
+      cur.group.position.x += (0 - cur.group.position.x) * Math.min(1, dt*14);
+      if(Math.abs(cur.group.position.x) < 0.02){ cur.group.position.x = 0; cur.entering = false; }
+    }
+  }
+  // 菜刀
+  const restY = (cur ? cur.top : 2) + 0.25;
+  const targetX = cur && !cur.entering && phase !== 'menu' ? Math.min(cur.cut, cur.maxX) - (phase === "play" ? cur.step : 0) : 2.6;
+  knifeX += (targetX - knifeX) * Math.min(1, dt*25);
+  knifeDrop = Math.max(0, knifeDrop - dt*9);
+  const d = knifeDrop > 0.5 ? (1 - knifeDrop)*2 : knifeDrop*2;
+  knife.position.set(knifeX, restY - (restY - 0.02) * (knifeDrop > 0 ? Math.min(1, d*1.6) : 0) + (phase === 'menu' ? Math.sin(t*2)*0.15 : 0), 0);
+  knife.visible = phase !== 'over';
+  // 切片
+  for(let i = slices.length - 1; i >= 0; i--){
+    const s = slices[i]; s.life += dt;
+    s.vy -= 9 * dt; s.pivot.position.x += s.vx*dt; s.pivot.position.y += s.vy*dt; s.pivot.position.z += s.vz*dt;
+    if(s.pivot.position.y < 0.3 && s.vy < 0){ s.pivot.position.y = 0.3; s.vy *= -0.3; s.vx *= 0.6; s.rz *= 0.5; }
+    s.pivot.rotation.z += s.rz*dt*(s.life < 0.6 ? 1 : 0.2); s.pivot.rotation.x += s.rx*dt*0.3;
+    s.pivot.updateMatrixWorld(true);
+    s.lp.forEach((p, k) => s.wp[k].copy(p).applyMatrix4(s.clone.matrixWorld));
+    if(s.life > 1.3 || s.pivot.position.x > 9){ scene.remove(s.pivot); s.clone.traverse(m => m.isMesh && m.material.dispose()); slices.splice(i, 1); }
+  }
+  for(let i = bits.length - 1; i >= 0; i--){
+    const b = bits[i]; b.life += dt; b.v.y -= 12*dt; b.m.position.addScaledVector(b.v, dt); b.m.rotation.x += dt*8;
+    if(b.m.position.y < 0.05){ b.m.position.y = 0.05; b.v.set(b.v.x*0.4, Math.abs(b.v.y)*0.3, b.v.z*0.4); }
+    if(b.life > 0.9){ scene.remove(b.m); b.m.material.dispose(); bits.splice(i, 1); }
+  }
+  // 計時
+  if(phase === 'play'){
+    const left = Math.max(0, (endAt - performance.now())/1000);
+    $('time').textContent = left.toFixed(1);
+    $('tStat').classList.toggle('low', left < 5);
+    if(performance.now() - lastTap > 400 && combo){ combo = 0; $('combo').textContent = ''; }
+    if(left <= 0) endGame();
+  }
+  // 鏡頭
+  shake = Math.max(0, shake - dt*0.8);
+  camera.position.copy(camBase).add(new T.Vector3((Math.random()-.5)*shake, (Math.random()-.5)*shake, 0));
+  camera.lookAt(look);
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+
+$('loading').remove();
+toMenu();
+loop();
+}
+</script>
+</body>
+</html>
