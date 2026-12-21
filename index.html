@@ -116,6 +116,13 @@ h1{margin:0;font-weight:900;font-size:clamp(44px,11vw,96px);line-height:1.05;col
 @keyframes fl{0%{opacity:.75}100%{opacity:0}}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(60,30,0,.28) 100%)}
 #muteBtn{position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:7;font-weight:900;font-size:14px;background:var(--white);color:var(--ink);border:3px solid var(--ink);border-radius:10px;padding:6px 12px;min-height:44px}
+#stats{justify-content:center;padding:16px;background:rgba(29,26,22,.55)}
+.st{width:100%;border-collapse:collapse;margin:14px 0 4px;font-size:17px}
+.st th,.st td{padding:10px 6px;border-bottom:2px dashed #d9cdb5;text-align:end}
+.st th:first-child,.st td:first-child{text-align:start;font-weight:900}
+.st td{font-weight:900;font-variant-numeric:tabular-nums;font-size:22px}
+#stNote{font-size:14px;color:#6b6257;margin:8px 0 14px}
+#stRefresh{background:var(--wall);color:var(--ink)}#stClose{background:var(--white);color:var(--ink)}
 #loading{position:fixed;inset:auto 0 50%;text-align:center;font-weight:900;font-size:20px}
 @media (prefers-reduced-motion:reduce){#startBtn,.pop,#toast.show,#combo.bump{animation-duration:.01s}}
 </style>
@@ -173,6 +180,15 @@ h1{margin:0;font-weight:900;font-size:clamp(44px,11vw,96px);line-height:1.05;col
     <ol id="lbList"></ol>
     <p id="lbNote"></p>
     <div class="btns"><button id="lbClose" type="button">關閉</button></div>
+  </div>
+</section>
+
+<section id="stats" class="layer" hidden>
+  <div class="card lb">
+    <h2>後台數據</h2>
+    <table class="st"><thead><tr><th></th><th>今天</th><th>7 天</th><th>全部</th></tr></thead><tbody id="stBody"></tbody></table>
+    <p id="stNote">讀取中…</p>
+    <div class="btns"><button id="stRefresh" type="button">重新整理</button><button id="stClose" type="button">回遊戲</button></div>
   </div>
 </section>
 
@@ -678,7 +694,7 @@ function nextItem(fromLeft = true){
 }
 function updateProg(){ $('progFill').style.width = (cur.left / cur.def.hp * 100) + '%'; }
 
-function show(id){ ['menu','count','hud','over','board'].forEach(k => $(k).hidden = k !== id); }
+function show(id){ ['menu','count','hud','over','board','stats'].forEach(k => $(k).hidden = k !== id); }
 
 let warmed = false;
 function warmUp(){ // 先把切片會用到的著色器編譯好，避免第一刀卡頓
@@ -711,7 +727,7 @@ function startCountdown(){
 }
 function startPlay(){
   if(phase !== 'count') return;
-  phase = 'play'; endAt = performance.now() + GAME_TIME*1000; show('hud'); startMusic();
+  phase = 'play'; endAt = performance.now() + GAME_TIME*1000; show('hud'); startMusic(); track('start');
 }
 function endGame(){
   phase = 'over';
@@ -720,7 +736,7 @@ function endGame(){
   $('rScore').textContent = score; $('rDone').textContent = done; $('rChops').textContent = chops; $('rCps').textContent = maxCps;
   $('newBest').textContent = isBest && score > 0 ? '新紀錄！' : '最高分 ' + best;
   $('eaten').textContent = doneNames.length ? '你切了：' + doneNames.join('、') : '一樣都還沒切完，再快一點！';
-  saveScores();
+  saveScores(); track('finish');
   show('over'); stopMusic(); sndEnd();
   setTimeout(() => $('againBtn').focus(), 50);
 }
@@ -806,6 +822,31 @@ function loadBoard(){
   return loadingBoard;
 }
 loadBoard();
+
+/* ---------- 後台數據：只記「打開／開始／玩完」與時間，不記個人資料 ---------- */
+function track(kind){ if(!online) return; api('events', {method:'POST', headers:{Prefer:'return=minimal'}, body:JSON.stringify({kind})}).catch(() => {}); }
+async function countRows(table, filter){
+  const r = await fetch(SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/' + table + '?select=id' + filter, {method:'HEAD', headers:{apikey:SUPABASE_KEY, Prefer:'count=exact'}});
+  if(!r.ok) throw new Error(r.status);
+  return +(r.headers.get('content-range') || '').split('/')[1] || 0;
+}
+async function loadStats(){
+  const body = $('stBody'), note = $('stNote'); note.textContent = '讀取中…';
+  if(!online){ note.textContent = '排行榜資料庫沒有設定，看不到數據。'; return; }
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0); const d7 = new Date(d0); d7.setDate(d7.getDate() - 6);
+  const since = d => '&created_at=gte.' + encodeURIComponent(d.toISOString());
+  const rows = [['瀏覽量', 'events', '&kind=eq.view'], ['開始玩', 'events', '&kind=eq.start'], ['玩完', 'events', '&kind=eq.finish'], ['上榜分數', 'scores', '']];
+  try{
+    const out = await Promise.all(rows.map(([, t, f]) => Promise.all([countRows(t, f + since(d0)), countRows(t, f + since(d7)), countRows(t, f)])));
+    body.textContent = '';
+    rows.forEach(([label], i) => { const tr = document.createElement('tr'); [label, ...out[i]].forEach((v, k) => { const c = document.createElement(k ? 'td' : 'td'); c.textContent = k ? v.toLocaleString() : v; tr.appendChild(c); }); body.appendChild(tr); });
+    note.textContent = '「今天」從台灣時間 0 點算起，每打開一次遊戲算一次瀏覽。更新時間 ' + new Date().toLocaleTimeString('zh-TW', {hour:'2-digit', minute:'2-digit'});
+  }catch(e){ note.textContent = '數據暫時讀不到。如果剛建好，請確認 Supabase 已經跑過 events 那段 SQL。'; }
+}
+function route(){ if(location.hash === '#stats'){ stopMusic(); phase = 'stats'; show('stats'); loadStats(); } else if(phase === 'stats') toMenu(); }
+addEventListener('hashchange', route);
+$('stRefresh').addEventListener('click', loadStats);
+$('stClose').addEventListener('click', () => { history.replaceState(null, '', location.pathname + location.search); toMenu(); });
 
 async function saveScores(){
   lastT = Date.now(); myOnline = null;
@@ -956,6 +997,7 @@ function loop(){
 
 $('loading').remove();
 toMenu();
+if(location.hash === '#stats') route(); else track('view');
 loop();
 }
 </script>
