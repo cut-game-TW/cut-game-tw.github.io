@@ -87,6 +87,8 @@ h1{margin:0;font-weight:900;font-size:clamp(44px,11vw,96px);line-height:1.05;col
 #homeBtn{background:var(--white);color:var(--ink)}
 .name{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:900;font-size:15px}
 #nameIn{font:900 20px "Noto Sans TC",sans-serif;text-align:center;width:min(300px,80vw);padding:10px 14px;border:4px solid var(--ink);border-radius:14px;background:var(--white);color:var(--ink)}
+
+.nm{font-weight:500;font-size:13px;color:#6b6257}
 #nameIn:focus{outline:4px solid var(--red);outline-offset:2px}
 #nameIn.need{animation:shakeX .35s;border-color:var(--red)}
 @keyframes shakeX{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
@@ -121,8 +123,9 @@ h1{margin:0;font-weight:900;font-size:clamp(44px,11vw,96px);line-height:1.05;col
     <p class="sub">電視、沙發、西瓜、冰箱…上了砧板就是菜。30 秒內狂按，能切多少切多少！</p>
   </div>
   <div class="bottom">
-    <label class="name" for="nameIn">你的名字
-      <input id="nameIn" type="text" maxlength="12" placeholder="輸入名字上排行榜" autocomplete="nickname" enterkeyhint="go">
+    <label class="name" for="nameIn">你的暱稱
+      <input id="nameIn" type="text" maxlength="12" placeholder="輸入暱稱上排行榜" autocomplete="off" enterkeyhint="go">
+      <small class="nm">排行榜大家都看得到，請用暱稱，不要填真實姓名</small>
     </label>
     <button id="startBtn" type="button">開始</button>
     <button id="boardBtn" class="ghost" type="button">排行榜</button>
@@ -504,7 +507,7 @@ let loadingBoard = null;
 function loadBoard(){
   if(!online) return Promise.resolve();
   if(loadingBoard) return loadingBoard;
-  loadingBoard = api('scores?select=name,score,done,cps,created_at&order=score.desc&limit=300')
+  loadingBoard = api('scores?select=name,score,done,cps&order=score.desc&limit=300')
     .then(rows => {
       const seen = new Set(); allRows = [];
       for(const r of rows){ const k = String(r.name); if(!seen.has(k)){ seen.add(k); allRows.push(r); } if(allRows.length >= 50) break; }
