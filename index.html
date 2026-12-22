@@ -118,14 +118,16 @@ h1{margin:0;font-weight:900;font-size:clamp(44px,11vw,96px);line-height:1.05;col
 #muteBtn{position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:7;font-weight:900;font-size:14px;background:var(--white);color:var(--ink);border:3px solid var(--ink);border-radius:10px;padding:6px 12px;min-height:44px}
 #stats{justify-content:center;padding:16px;background:rgba(29,26,22,.55)}
 .st{width:100%;border-collapse:collapse;margin:14px 0 4px;font-size:17px}
-.st th,.st td{padding:10px 6px;border-bottom:2px dashed #d9cdb5;text-align:end}
+.st th,.st td{padding:10px 3px;border-bottom:2px dashed #d9cdb5;text-align:end}
 .st th:first-child,.st td:first-child{text-align:start;font-weight:900}
-.st td{font-weight:900;font-variant-numeric:tabular-nums;font-size:22px}
+.st td{font-weight:900;font-variant-numeric:tabular-nums;font-size:clamp(16px,4.6vw,22px)}
+.st td:first-child{white-space:nowrap;font-size:16px}.st th{font-size:14px}
 .hk{justify-content:flex-start;margin:0 0 8px}.hk button[aria-pressed=true]{background:var(--ink);color:var(--white)}
 .hrs{position:relative;display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;align-items:end;height:150px;padding-top:22px;border-bottom:2px solid var(--ink)}
 .hrs i{position:relative;display:block;background:var(--red);border-radius:4px 4px 0 0;min-height:2px;cursor:default}
 .hrs i.lo{background:#f2a39c}.hrs i:hover{background:#9e1f16}
 .hrs i b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:13px;font-weight:900;white-space:nowrap;margin-bottom:2px}
+.tr{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .hx{display:flex;justify-content:space-between;font-size:13px;color:#6b6257;margin-top:4px}
 .hn{font-size:14px;color:#6b6257;margin:6px 0 14px;min-height:1.4em}
 #hrTip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--white);font-size:14px;font-weight:700;padding:4px 10px;border-radius:8px;display:none;white-space:nowrap}
@@ -200,10 +202,15 @@ h1{margin:0;font-weight:900;font-size:clamp(44px,11vw,96px);line-height:1.05;col
 <section id="stats" class="layer" hidden>
   <div class="card lb stc">
     <h2>後台數據</h2>
-    <table class="st"><thead><tr><th></th><th>今天</th><th>7 天</th><th>全部</th></tr></thead><tbody id="stBody"></tbody></table>
+    <table class="st"><thead><tr><th></th><th>今天</th><th>本月</th><th>今年</th><th>全部</th></tr></thead><tbody id="stBody"></tbody></table>
     <p id="stNote">讀取中…</p>
+    <div class="tabs hk"><button id="hkStart" type="button" aria-pressed="true">看開始玩</button><button id="hkView" type="button" aria-pressed="false">看瀏覽</button></div>
+    <h3 class="sh">趨勢</h3>
+    <div class="tabs hk"><button id="pdD" type="button" aria-pressed="true">日</button><button id="pdM" type="button" aria-pressed="false">月</button><button id="pdY" type="button" aria-pressed="false">年</button></div>
+    <div id="trend" class="hrs tr" role="img" aria-label="趨勢長條圖"></div>
+    <div id="trX" class="hx"></div>
+    <p id="trNote" class="hn"></p>
     <h3 class="sh">各時段大約幾人來玩</h3>
-    <div class="tabs hk"><button id="hkStart" type="button" aria-pressed="true">開始玩</button><button id="hkView" type="button" aria-pressed="false">瀏覽</button></div>
     <div id="hrs" class="hrs" role="img" aria-label="各小時平均人次長條圖"></div>
     <div class="hx"><span>0 點</span><span>6 點</span><span>12 點</span><span>18 點</span><span>23 點</span></div>
     <p id="hrNote" class="hn"></p>
@@ -871,7 +878,28 @@ async function loadPlayers(){
   playerAgg = [...m.values()].sort((a, b) => b.n - a.n || b.best - a.best); renderPlayers();
 }
 $('stSearch').addEventListener('input', renderPlayers);
-let hrKind = 'start', hrRows = [];
+let hrKind = 'start', hrRows = [], evRows = [], period = 'd';
+function bars(box, vals, tips, labelPeak){
+  box.textContent = ''; const max = Math.max(...vals, 1), peak = vals.indexOf(Math.max(...vals));
+  vals.forEach((v, k) => { const i = document.createElement('i'); i.style.height = (v/max*100) + '%'; if(v < max*0.35) i.className = 'lo'; i.dataset.t = tips[k];
+    if(labelPeak && k === peak && v > 0){ const b = document.createElement('b'); b.textContent = v; i.appendChild(b); } box.appendChild(i); });
+  return peak;
+}
+function renderTrend(){
+  const list = evRows.filter(r => r.kind === hrKind), word = hrKind === 'start' ? '次開始玩' : '次瀏覽', now = new Date();
+  const keys = [], labels = [], tips = []; const key = d => period === 'd' ? d.toDateString() : period === 'm' ? d.getFullYear() + '-' + d.getMonth() : '' + d.getFullYear();
+  if(period === 'd') for(let k = 29; k >= 0; k--){ const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - k); keys.push(key(d)); labels.push(`${d.getMonth() + 1}/${d.getDate()}`); }
+  else if(period === 'm') for(let k = 11; k >= 0; k--){ const d = new Date(now.getFullYear(), now.getMonth() - k, 1); keys.push(key(d)); labels.push(`${d.getMonth() + 1} 月`); }
+  else { const y0 = list.length ? new Date(list[0].created_at).getFullYear() : now.getFullYear(); for(let y = Math.min(y0, now.getFullYear()); y <= now.getFullYear(); y++){ keys.push('' + y); labels.push(y + ' 年'); } }
+  const cnt = new Map(keys.map(k => [k, 0])); list.forEach(r => { const k = key(new Date(r.created_at)); if(cnt.has(k)) cnt.set(k, cnt.get(k) + 1); });
+  const vals = keys.map(k => cnt.get(k)); labels.forEach((l, k) => tips.push(`${period === 'm' ? keys[k].split('-')[0] + ' 年 ' : ''}${l}　${vals[k]} ${word}`));
+  bars($('trend'), vals, tips, true);
+  const x = $('trX'); x.textContent = ''; const step = period === 'd' ? 7 : period === 'm' ? 3 : 1;
+  labels.forEach((l, k) => { if(k % step === 0 || k === labels.length - 1){ const sp = document.createElement('span'); sp.textContent = l; x.appendChild(sp); } });
+  const total = vals.reduce((a, b) => a + b, 0), span = {d:'最近 30 天', m:'最近 12 個月', y:'每年'}[period];
+  $('trNote').textContent = `${span}共 ${total.toLocaleString()} ${word}。` + (period === 'd' && total ? `平均每天 ${Math.round(total/Math.max(1, vals.findIndex(v => v > 0) === -1 ? 1 : 30 - vals.findIndex(v => v > 0)))} 次。` : '');
+}
+[['pdD', 'd'], ['pdM', 'm'], ['pdY', 'y']].forEach(([id, p]) => $(id).addEventListener('click', () => { period = p; ['pdD', 'pdM', 'pdY'].forEach(b => $(b).setAttribute('aria-pressed', b === id)); renderTrend(); }));
 function renderHours(){
   const box = $('hrs'), now = Date.now(), list = hrRows.filter(r => r.kind === hrKind);
   box.textContent = '';
@@ -889,28 +917,29 @@ function renderHours(){
 }
 {
   const tip = $('hrTip'), box = $('hrs');
-  box.addEventListener('pointermove', e => { const t = e.target.closest('i'); if(!t){ tip.style.display = 'none'; return; }
+  const tipMove = e => { const t = e.target.closest('i'); if(!t){ tip.style.display = 'none'; return; }
     tip.textContent = t.dataset.t; tip.style.display = 'block';
-    tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, Math.max(8, e.clientX - tip.offsetWidth/2)) + 'px'; tip.style.top = (e.clientY - 40) + 'px'; });
-  box.addEventListener('pointerleave', () => tip.style.display = 'none');
+    tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, Math.max(8, e.clientX - tip.offsetWidth/2)) + 'px'; tip.style.top = (e.clientY - 40) + 'px'; };
+  [box, $('trend')].forEach(b => { b.addEventListener('pointermove', tipMove); b.addEventListener('pointerleave', () => tip.style.display = 'none'); });
   [['hkStart', 'start'], ['hkView', 'view']].forEach(([id, k]) => $(id).addEventListener('click', () => {
-    hrKind = k; $('hkStart').setAttribute('aria-pressed', k === 'start'); $('hkView').setAttribute('aria-pressed', k === 'view'); renderHours(); }));
+    hrKind = k; $('hkStart').setAttribute('aria-pressed', k === 'start'); $('hkView').setAttribute('aria-pressed', k === 'view'); renderHours(); renderTrend(); }));
 }
 async function loadHours(){
+  evRows = await apiAll('events?select=kind,created_at&kind=in.(start,view)&order=created_at.asc');
   const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 6);
-  hrRows = await apiAll('events?select=kind,created_at&kind=in.(start,view)&created_at=gte.' + encodeURIComponent(d.toISOString()) + '&order=created_at.asc');
-  renderHours();
+  hrRows = evRows.filter(r => Date.parse(r.created_at) >= d.getTime());
+  renderHours(); renderTrend();
 }
 async function loadStats(){
   loadHours().catch(() => { $('hrNote').textContent = '時段資料暫時讀不到。'; });
   loadPlayers().catch(() => { playerAgg = []; renderPlayers(); });
   const body = $('stBody'), note = $('stNote'); note.textContent = '讀取中…';
   if(!online){ note.textContent = '排行榜資料庫沒有設定，看不到數據。'; return; }
-  const d0 = new Date(); d0.setHours(0, 0, 0, 0); const d7 = new Date(d0); d7.setDate(d7.getDate() - 6);
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0); const dm = new Date(d0.getFullYear(), d0.getMonth(), 1), dy = new Date(d0.getFullYear(), 0, 1);
   const since = d => '&created_at=gte.' + encodeURIComponent(d.toISOString());
   const rows = [['瀏覽量', 'events', '&kind=eq.view'], ['開始玩', 'events', '&kind=eq.start'], ['玩完', 'events', '&kind=eq.finish'], ['上榜分數', 'scores', '']];
   try{
-    const out = await Promise.all(rows.map(([, t, f]) => Promise.all([countRows(t, f + since(d0)), countRows(t, f + since(d7)), countRows(t, f)])));
+    const out = await Promise.all(rows.map(([, t, f]) => Promise.all([countRows(t, f + since(d0)), countRows(t, f + since(dm)), countRows(t, f + since(dy)), countRows(t, f)])));
     body.textContent = '';
     rows.forEach(([label], i) => { const tr = document.createElement('tr'); [label, ...out[i]].forEach((v, k) => { const c = document.createElement(k ? 'td' : 'td'); c.textContent = k ? v.toLocaleString() : v; tr.appendChild(c); }); body.appendChild(tr); });
     note.textContent = '「今天」從台灣時間 0 點算起，每打開一次遊戲算一次瀏覽。更新時間 ' + new Date().toLocaleTimeString('zh-TW', {hour:'2-digit', minute:'2-digit'});
