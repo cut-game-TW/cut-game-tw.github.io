@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>第一關地圖：國際機場</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="A walkable 3D map of an international airport, the first level of a three-player co-op customs puzzle game. Opens as a dollhouse view from above with room names and a step-by-step walkthrough of where the translator, inspector and camera operator go. The viewer can click any room to walk around it in first person. Other names: level design, airport level, 關卡地圖, 切開檢查.">
+<meta name="claude:search" content="A walkable 3D map of an international airport, the first level of a three-player co-op customs puzzle game. Opens as a dollhouse view from above with room names and a step-by-step walkthrough of where the translator, inspector and camera operator go. The viewer can click any room to walk around it in first person. On the public site, people who have the page open in the same room see each other as toy figures with name tags. Other names: level design, airport level, 關卡地圖, 切開檢查.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;900&display=swap" rel="stylesheet">
 <style>
@@ -24,7 +24,12 @@ button.main{background:var(--blue);color:#fff}button:disabled{opacity:.45;cursor
 #plan h2{margin:0 0 2px;font-size:19px;line-height:1.3}#plan small{font-size:14px}
 #who{margin:8px 0 12px;padding:0;list-style:none;display:grid;gap:7px}#who li{display:grid;grid-template-columns:66px 1fr;gap:8px;line-height:1.4}#who b{align-self:start;color:#fff;border-radius:8px;text-align:center;font-size:14px;padding:3px 0}
 .row{display:flex;gap:8px;margin:0 0 10px}.row button{flex:1}.row button:not(.main){background:#ecdfbd}
-#enter{width:100%;min-height:52px;font-size:19px}
+#enter{width:100%;min-height:52px;font-size:19px;margin-bottom:16px}
+#net{margin:0 0 12px;padding:10px 12px 12px;border-radius:14px;background:#e6efe6}#net p{margin:0 0 8px;line-height:1.4}#net a{color:var(--blue);font-weight:900}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two label{font-size:14px}.two input{height:44px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);font:900 16px/1 inherit;font-family:inherit;padding:0 10px;user-select:text;-webkit-user-select:text}
+#list{display:grid;gap:6px;margin-top:8px}#list:empty{display:none}#list button{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 10px;background:#fff;text-align:left;font-size:15px}#list i,#team i{flex:none;width:12px;height:12px;border-radius:50%}
+#team{right:12px;top:66px;display:grid;gap:4px;justify-items:end}#team span{display:flex;align-items:center;gap:7px;background:var(--ink);color:#fff;border-radius:99px;padding:3px 12px;font-size:14px;font-weight:900}
+#say{left:50%;top:14%;transform:translateX(-50%);background:var(--paper);border-radius:99px;padding:6px 18px;font-weight:900;white-space:nowrap}
 .hud{position:fixed;z-index:2;pointer-events:none}
 #zone{left:12px;top:12px;background:var(--paper);border-radius:12px;padding:7px 15px;font-weight:900;font-size:18px}
 #top{position:fixed;z-index:3;right:12px;top:12px;display:flex;gap:8px}
@@ -38,7 +43,7 @@ label{display:grid;gap:2px;font-weight:900}label input{width:100%;height:28px;ac
 .touch{position:fixed;z-index:3;touch-action:none}
 #stick{left:18px;bottom:26px;width:126px;height:126px;border-radius:50%;background:rgba(255,246,223,.42);border:3px solid var(--paper)}#stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--paper)}
 #bJ,#bE{right:20px;width:80px;height:80px;border-radius:50%;padding:0}#bJ{bottom:26px}#bE{bottom:118px;background:var(--sun)}
-@media(max-width:760px){#plan{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:52%;padding:12px 14px}#plan h1{font-size:21px}#plan>p{display:none}#who{gap:4px;margin:4px 0 8px}#who li{font-size:15px}#plan h2{font-size:17px}#tags button{font-size:13px;min-height:28px;padding:0 8px}.row{margin-bottom:8px}}
+@media(max-width:760px){#net{padding:8px 10px 10px;margin-bottom:8px}#enter{margin-bottom:10px}#plan{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:52%;padding:12px 14px}#plan h1{font-size:21px;margin-bottom:6px}#net p{font-size:15px}#plan>p{display:none}#who{gap:4px;margin:4px 0 8px}#who li{font-size:15px}#plan h2{font-size:17px}#tags button{font-size:13px;min-height:28px;padding:0 8px}.row{margin-bottom:8px}}
 </style>
 </head>
 <body>
@@ -46,11 +51,13 @@ label{display:grid;gap:2px;font-weight:900}label input{width:100%;height:28px;ac
 <section id="plan">
   <h1>第一關：國際機場</h1>
   <p>點地圖上的房間名稱，就會從那裡開始走。拖曳可以轉動地圖，滾輪可以放大。</p>
-  <h2 id="sH"></h2><small id="sN"></small><ul id="who"></ul>
-  <div class="row"><button id="prev" type="button">上一步</button><button id="next" type="button" class="main">下一步</button></div>
+  <div id="net"><p id="netT"></p><div class="two" id="netF"><label for="nick">你的名字<input id="nick" maxlength="8" autocomplete="off" placeholder="玩家"></label><label for="room">房間（可不填）<input id="room" maxlength="12" autocomplete="off" placeholder="公開房間"></label></div><div id="list"></div></div>
   <button id="enter" type="button" class="main" disabled>載入中…</button>
+  <h2 id="sH"></h2><small id="sN"></small><ul id="who"></ul>
+  <div class="row"><button id="prev" type="button">上一步</button><button id="next" type="button">下一步</button></div>
 </section>
 <div id="zone" class="hud" hidden></div><div id="dot" class="hud" hidden></div><div id="tip" class="hud" hidden></div>
+<div id="team" class="hud" hidden></div><div id="say" class="hud" hidden></div>
 <div id="top" hidden><button id="bM" type="button">看地圖 M</button><button id="bP" type="button">暫停／離開 Esc</button></div>
 <div id="stick" class="touch" hidden><i></i></div><button id="bE" class="touch" type="button" hidden>使用</button><button id="bJ" class="touch" type="button" hidden>跳</button>
 <div id="menu" hidden><div><h2 id="mT"></h2><p id="mP"></p><div id="acts"><button id="go" class="main" type="button">繼續走</button><button id="toMap" type="button">回到地圖</button><button id="save" type="button">儲存並離開</button><button id="quit" type="button">結束，不存檔</button></div>
@@ -146,7 +153,7 @@ const orb = {x:0, y:-1, d:80, yaw:0, tilt:.98}; let step = 0, fitD = 80;
 const wide = () => innerWidth > 760;
 function fit(){ const w = innerWidth, h = innerHeight; cam.aspect = w/h; if(mode !== 'map'){ cam.clearViewOffset(); return; }
   const side = wide() ? 334 : 0, foot = wide() ? 0 : Math.min(h*.52, $('plan').offsetHeight + 8), W = w - side, H = h - foot; cam.setViewOffset(w, h, -side/2, foot/2, w, h);
-  const tall = W/H < .95, half = Math.tan(cam.fov*Math.PI/360), along = tall ? 50 : 78, deep = tall ? 72 : 47; fitD = Math.max(along/2/(half*W/h) + deep*.22, deep*.94/2/(half*H/h) + 6); orb.tall = tall; }
+  const tall = W/H < .95, half = Math.tan(cam.fov*Math.PI/360), along = tall ? 50 : 78, deep = tall ? 72 : 47; fitD = Math.max(along/2/(half*W/h) + deep*.22, deep*.94/2/(half*H/h) + 6); orb.tall = tall; cam.far = Math.max(260, fitD*1.25 + 60); }
 function reframe(){ fit(); orb.yaw = orb.tall ? -Math.PI/2 : 0; orb.d = fitD; orb.x = 0; orb.y = 0; }
 function placeOrb(){ const c = Math.cos(orb.tilt)*orb.d, z = Math.sin(orb.tilt)*orb.d, tx = orb.x, ty = orb.y; cam.position.copy(V3(tx + Math.sin(orb.yaw)*c, ty - Math.cos(orb.yaw)*c, z)); cam.lookAt(V3(tx, ty, 0)); }
 $('tags').innerHTML = ZONES.map(z => `<button type="button">${z[0]}</button>`).join(''); const tags = [...$('tags').children]; tags.forEach((b, i) => b.onclick = () => walkFrom(ZONES[i])); const tv = new T.Vector3();
@@ -157,16 +164,64 @@ function showStep(n){ step = Math.max(0, Math.min(STEPS.length - 1, n)); const [
   for(const k in hero){ const [x, y, z, a] = who[k], o = hero[k]; o.to = V3(x, y, z); o.face = a*Math.PI/180 + Math.PI; o.from = o.g.position.clone(); o.t = calm.matches || !o.set ? 1 : 0; o.set = true; } if(!wide()) fit(); }
 $('prev').onclick = () => showStep(step - 1); $('next').onclick = () => showStep(step + 1);
 
+/* ---------- 多人連線：Supabase Realtime 的廣播，不存任何資料 ----------
+   每個人只報告自己的位置，沒有伺服器在算遊戲。免費額度每月 200 萬則訊息（每則訊息乘上收到的人數），
+   所以有人在旁邊而且自己在動時一秒才送 5 次，其他時候 3 秒報一次平安。 */
+const LINK = {url:'wss://dqskygbnqseqyafscalb.supabase.co/realtime/v1/websocket', key:'sb_publishable_XpH0MueRSL4m2ShpcZyEEQ_o5Kfdzvq'}, PUBLIC = 'https://cut-game-tw.github.io/level1-map/';
+const COLORS = [['橘色', '#d9660f'], ['藍色', '#2f7bd0'], ['綠色', '#348a4f'], ['紫色', '#7d53ab'], ['粉紅色', '#d4547f'], ['紅色', '#c8371f']], SLOT = [0, .9, -.9, 1.8, -1.8, 2.7], MOST = 8, LAG = 260;
+const canNet = !!self.NET_TEST || /\.github\.io$/.test(location.hostname), now = () => performance.now();
+const net = {ws:null, up:false, id:Math.random().toString(36).slice(2, 12), born:Date.now(), c:0, others:new Map(), sent:'', at:-1e9, ref:0, tries:0, beat:0, full:false, off:!canNet, timer:0, topic:''};
+const num = (n, a, b) => typeof n === 'number' && isFinite(n) ? Math.max(a, Math.min(b, n)) : 0, clean = (s, n) => typeof s === 'string' ? s.replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g, '').trim().slice(0, n) : '', r2 = n => Math.round(n*100)/100;
+let nick = '', room = ''; try { nick = clean(localStorage.getItem(SAVE + '.name') || '', 8); } catch {} try { room = clean(decodeURIComponent(location.hash.slice(1)), 12); } catch {} $('nick').value = nick; $('room').value = room;
+const topic = () => 'realtime:level1-' + (room ? 'r-' + encodeURIComponent(room.toLowerCase()) : 'public'), titled = o => o.name || COLORS[o.c][0] + '玩家';
+let sayT = 0; function say(s){ $('say').textContent = s; $('say').hidden = false; sayT = now() + 3000; }
+function push(event, payload, to = net.topic){ if(net.ws && net.ws.readyState === 1) net.ws.send(JSON.stringify({topic:to, event, payload, ref:String(++net.ref), join_ref:'1'})); }
+const cast = (event, payload) => net.up && push('broadcast', {type:'broadcast', event, payload});
+function link(){ clearTimeout(net.timer); if(net.off || net.ws) return; let ws; try { ws = new WebSocket(`${LINK.url}?apikey=${LINK.key}&vsn=1.0.0`); } catch { return retry(); } net.ws = ws; const mine = net.topic = topic();
+  ws.onopen = () => push('phx_join', {config:{broadcast:{self:false, ack:false}, presence:{key:''}, postgres_changes:[], private:false}}, mine);
+  ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } if(ws !== net.ws || m.topic !== mine) return; if(m.event === 'phx_reply' && !net.up){ if(m.payload && m.payload.status === 'ok'){ net.up = true; net.tries = 0; net.beat = now(); report(true); roster(); } else ws.close(); } else if(m.event === 'phx_error' || m.event === 'phx_close') ws.close(); else if(m.event === 'broadcast' && m.payload) hear(m.payload.event, m.payload.payload); };
+  ws.onclose = ws.onerror = () => { if(ws === net.ws){ net.ws = null; net.up = false; try { ws.close(); } catch {} retry(); roster(); } }; roster(); }
+function retry(){ clearTimeout(net.timer); if(!net.off) net.timer = setTimeout(link, Math.min(15000, 1000*2**net.tries++)); }
+function unlink(){ cast('x', {i:net.id}); const ws = net.ws; net.ws = null; net.up = false; clearTimeout(net.timer); if(ws) ws.close(); for(const id of [...net.others.keys()]) drop(id); net.full = false; net.sent = ''; roster(); }
+function report(force){ if(!net.up) return; const p = {i:net.id, t:net.born, n:nick, c:net.c, m:mode === 'walk' ? 1 : 0, a:document.hidden ? 1 : 0, p:[r2(me.x), r2(me.y), r2(me.z), r2(me.yaw), r2(me.pitch), menu ? 0 : r2(me.go), me.ground ? 0 : 1]}, k = JSON.stringify(p), t = now(); if(!force && t - net.at < (k !== net.sent && net.others.size ? 190 : document.hidden ? 10000 : 3000)) return; net.at = t; net.sent = k; cast('p', p); }
+function drop(id){ const o = net.others.get(id); if(!o) return; if(o.g){ scene.remove(o.g); o.tag.material.map.dispose(); o.tag.material.dispose(); o.paint.dispose(); } net.others.delete(id); }
+function hear(kind, P){ if(!P || typeof P.i !== 'string' || !P.i || P.i.length > 20 || P.i === net.id) return; const id = P.i; if(kind === 'x'){ const o = net.others.get(id); if(o){ say(titled(o) + '離開了'); drop(id); roster(); } return; } if(kind !== 'p' || !Array.isArray(P.p)) return;
+  let o = net.others.get(id), fresh = !o; if(fresh){ if(net.others.size >= MOST){ if(!net.full){ net.full = true; roster(); } return; } o = {q:[], step:0, c:-1, name:'', x:0, y:0, z:0, yaw:0, pitch:0, go:0, air:0}; net.others.set(id, o); }
+  const t = now(), p = P.p, s = {t, x:num(p[0], -36, 36), y:num(p[1], -24, 24), z:num(p[2], 0, 8), yaw:num(p[3], -1e4, 1e4), pitch:num(p[4], -1.5, 1.5), go:num(p[5], 0, 9), air:p[6] ? 1 : 0}, l = o.q[o.q.length - 1];
+  if(l && (t - l.t > 700 || !o.walk || Math.hypot(s.x - l.x, s.y - l.y) > 6)){ if(Math.hypot(s.x - l.x, s.y - l.y) > 6 || !o.walk) o.q.length = 0; else o.q.push({...l, t:t - 200}); } o.q.push(s); if(o.q.length > 12) o.q.shift();
+  const c = num(P.c, 0, COLORS.length - 1) | 0, name = clean(P.n, 8), walk = P.m === 1, away = P.a === 1, was = [o.c, o.name, o.walk, o.away].join(); o.seen = t; o.born = num(P.t, 0, 1e15); o.walk = walk; o.away = away; if(o.c !== c || o.name !== name){ o.c = c; o.name = name; dress(o); }
+  if(fresh){ if(net.up && t - net.beat > 1500) say(titled(o) + '進來了'); setTimeout(() => report(true), 60 + Math.random()*240); }
+  if(o.c === net.c && (o.born < net.born || o.born === net.born && id < net.id)){ const free = COLORS.findIndex((_, i) => ![...net.others.values()].some(a => a.c === i)); if(free >= 0){ net.c = free; report(true); } }
+  if(fresh || was !== [o.c, o.name, o.walk, o.away].join()) roster(); }
+let parts = null; function dress(o){ if(!parts) return; const col3 = col(COLORS[o.c][1]); if(!o.g){ o.g = new T.Group(); o.g.rotation.order = 'YXZ'; o.paint = new T.MeshLambertMaterial({color:col3}); for(const n in parts){ const m = o[n.slice(3)] = parts[n].clone(); m.traverse(x => { if(x.isMesh && x.material.name === 'orange') x.material = o.paint; }); o.g.add(m); } o.g.visible = false; scene.add(o.g); } else { o.g.remove(o.tag); o.tag.material.map.dispose(); o.tag.material.dispose(); } o.paint.color.copy(col3);
+  const s = titled(o), map = tex(384, 84, x => { x.font = `900 46px ${FONT}`; const w = Math.min(374, x.measureText(s).width + 52); x.fillStyle = COLORS[o.c][1]; x.beginPath(); x.arc(192 - w/2 + 40, 42, 38, 1.57, 4.71); x.arc(192 + w/2 - 40, 42, 38, -1.57, 1.57); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, 192, 45, 330); }); o.tag = new T.Sprite(new T.SpriteMaterial({map, depthTest:false})); o.tag.renderOrder = 6; o.tag.scale.set(1.1, .24, 1); o.tag.position.y = 1.9; o.g.add(o.tag); }
+function friends(dt){ const T0 = now() - LAG; if(sayT && now() > sayT){ sayT = 0; $('say').hidden = true; } for(const o of net.others.values()){ if(!o.g) continue; o.g.visible = o.walk && !!o.q.length; if(!o.g.visible) continue; const q = o.q; while(q.length > 2 && q[1].t <= T0) q.shift(); const a = q[0], b = q[1] || a, k = b === a ? 1 : Math.max(0, Math.min(1, (T0 - a.t)/(b.t - a.t || 1)));
+    o.x = a.x + (b.x - a.x)*k; o.y = a.y + (b.y - a.y)*k; o.z = a.z + (b.z - a.z)*k; o.yaw = a.yaw + Math.atan2(Math.sin(b.yaw - a.yaw), Math.cos(b.yaw - a.yaw))*k; o.pitch = a.pitch + (b.pitch - a.pitch)*k; const go = now() - o.seen > 700 ? 0 : b.go, air = b.air, amp = air ? 0 : Math.min(1, go/2.4), sw = Math.sin(o.step*Math.PI), big = mode === 'map' ? 1.7 : 1; o.step += go*dt/.72;
+    o.g.position.copy(V3(o.x, o.y, o.z + Math.abs(sw)*.025*amp)); o.g.scale.setScalar(big); const far = mode === 'map' ? 3.6 : Math.max(1, Math.min(3.5, Math.hypot(o.x - me.x, o.y - me.y)/6)); o.tag.scale.set(1.1*far, .24*far, 1); o.tag.position.y = mode === 'map' ? 2.5 : 1.78 + .12*far; o.g.rotation.y = o.yaw + Math.PI; o.head.rotation.x = -o.pitch*.6; const ease = (m, x) => m.rotation.x += (x - m.rotation.x)*Math.min(1, dt*16); ease(o.leg_l, air ? -.7 : sw*.65*amp); ease(o.leg_r, air ? .35 : -sw*.65*amp); ease(o.arm_l, air ? -2.2 : -sw*.6*amp); ease(o.arm_r, air ? -2.2 : sw*.6*amp); } }
+const whereIs = o => o.away ? '切到別的視窗' : !o.walk ? '正在看地圖' : zoneAt(o.q.length ? o.q[o.q.length - 1].x : 0, o.q.length ? o.q[o.q.length - 1].y : 0) || '門口';
+let rosterKey = '', shown = 0; function roster(){ const n = net.others.size, L = [...net.others].map(([id, o]) => [id, COLORS[o.c][1], titled(o), whereIs(o), o.walk]), key = JSON.stringify([L, net.up, net.off, net.full, mode, room, left]); if(key === rosterKey) return; rosterKey = key; const bead = c => { const i = document.createElement('i'); i.style.background = c; return i; };
+  if(!canNet){ $('netT').innerHTML = `這一頁只能自己走。要和朋友一起走，請打開<a href="${PUBLIC}" target="_blank" rel="noopener">公開網址</a>。`; $('netF').hidden = true; } else $('netT').textContent = net.off ? '你已經離開房間。' : !net.up ? '正在連線…' : n ? `房間裡有 ${n + 1} 個人${net.full ? '，已經滿了，請改用別的房間名稱' : ''}。點名字就到他旁邊。` : '已連線，目前只有你。朋友打開同一個網址就會出現。';
+  $('list').replaceChildren(...L.map(([id, c, name, at, walk]) => { const b = document.createElement('button'); b.type = 'button'; b.disabled = !walk; b.append(bead(c), `${name}：${at}`); b.onclick = () => beside(id); return b; }));
+  $('team').replaceChildren(...L.map(([, c, name, at]) => { const s = document.createElement('span'); s.append(bead(c), `${name}：${at}`); return s; })); $('team').hidden = mode !== 'walk' || !n; if(mode === 'map' && !wide() && n !== shown) reframe(); shown = n; }
+// 站到朋友旁邊：先試背後，被牆或家具擋住就換別的方向，不會站到牆的另一邊
+const clearAt = (x, y, z) => !SOLID.some(b => b[4] < z + TALL && b[5] > z + STEP && x > b[0] - R && x < b[1] + R && y > b[2] - R && y < b[3] + R);
+function beside(id){ const o = net.others.get(id), s = o && o.q[o.q.length - 1]; if(!s || !o.walk) return; let best = [s.x, s.y, 0, 0]; for(const a of [0, .9, -.9, 1.6, -1.6, 2.4, -2.4, 3.14]){ const dx = Math.sin(s.yaw + a), dy = -Math.cos(s.yaw + a); let d = 0; while(d < 2.1 && clearAt(s.x + dx*(d + .15), s.y + dy*(d + .15), s.z)) d += .15; if(d > best[2] + .1) best = [s.x + dx*d, s.y + dy*d, d, a]; if(d >= 2.1) break; }
+  walkFrom(['', 0, 0, 0, 0, best[0], best[1], s.z, (s.yaw + best[3])*180/Math.PI], true); }
+setInterval(() => { if(net.off) return; const t = now(); if(net.up && t - net.beat > 25000){ net.beat = t; push('heartbeat', {}, 'phoenix'); } for(const [id, o] of [...net.others]) if(t - o.seen > (o.away ? 35000 : 12000)){ say(titled(o) + '離開了'); drop(id); } if(net.others.size < MOST) net.full = false; report(); roster(); }, 100);
+document.addEventListener('visibilitychange', () => report(true)); addEventListener('pagehide', () => cast('x', {i:net.id})); addEventListener('pageshow', e => { if(e.persisted) report(true); });
+$('nick').oninput = e => { nick = clean(e.target.value, 8); try { localStorage.setItem(SAVE + '.name', nick); } catch {} };
+$('room').onchange = e => { room = clean(e.target.value, 12); e.target.value = room; history.replaceState(null, '', room ? '#' + encodeURIComponent(room) : location.pathname + location.search); unlink(); net.tries = 0; link(); }; for(const i of ['nick', 'room']) $(i).onkeydown = e => { if(e.key === 'Enter') e.target.blur(); };
+
 /* ---------- 切換畫面 ---------- */
 function setMode(m){ mode = m; const w = m === 'walk'; $('plan').hidden = $('tags').hidden = w; for(const i of ['zone', 'dot', 'tip', 'top']) $(i).hidden = !w; for(const i of ['stick', 'bJ', 'bE']) $(i).hidden = !w || !coarse; if(upper) upper.visible = w; heroes.visible = !w; cam.fov = w ? 72 : 30; cam.near = w ? .08 : 4; if(w) fit(); else reframe(); cam.updateProjectionMatrix(); for(const k in keys) keys[k] = false; }
 const cv = $('c'), locked = () => document.pointerLockElement === cv; let dragLook = false;
 function grabMouse(){ if(coarse) return; try { const p = cv.requestPointerLock(); if(p && p.catch) p.catch(() => dragLook = true); } catch { dragLook = true; } }
-function walkFrom(z){ if(!ready) return; Object.assign(me, {x:z[5], y:z[6], z:z[7], yaw:z[8]*Math.PI/180, pitch:0, vx:0, vy:0, vz:0, ground:true, eye:z[7]}); left = ''; setMode('walk'); pause(false); }
+function walkFrom(z, exact){ if(!ready) return; if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); const side = z[0] && !exact ? SLOT[net.c] : 0, face = z[8]*Math.PI/180; if(net.off && canNet){ net.off = false; link(); } Object.assign(me, {x:z[5] + Math.cos(face)*side, y:z[6] + Math.sin(face)*side, z:z[7], yaw:z[8]*Math.PI/180, pitch:0, vx:0, vy:0, vz:0, ground:true, eye:z[7], go:0}); left = ''; setMode('walk'); pause(false); report(true); }
 function pause(on){ menu = on; $('menu').hidden = !on; joy.x = joy.y = 0; for(const k in keys) keys[k] = false; if(on){ if(locked()) document.exitPointerLock(); $('mT').textContent = left ? '已經離開' : '暫停中'; $('mP').textContent = left === 'saved' ? '位置存好了，可以關掉這個分頁。下次用同一個瀏覽器打開，就能從這裡繼續走。' : left === 'failed' ? '這個瀏覽器不讓網頁存檔，所以位置沒有存到。' : left ? '沒有存檔，可以關掉這個分頁了。' : `你在${zoneAt(me.x, me.y) || '機場'}。`; $('go').hidden = $('save').hidden = $('quit').hidden = !!left; $('toMap').classList.toggle('main', !!left); } else if(mode === 'walk') grabMouse(); }
-function toMap(){ left = ''; menu = false; $('menu').hidden = true; if(locked()) document.exitPointerLock(); setMode('map'); label(); }
+function toMap(){ if(net.off && canNet){ net.off = false; link(); } left = ''; menu = false; $('menu').hidden = true; if(locked()) document.exitPointerLock(); setMode('map'); label(); report(true); }
 function label(){ $('enter').textContent = kept ? '從上次的位置繼續走' : '從入口走進去'; }
 $('enter').onclick = () => { if(kept){ const d = kept; open = [3, 6, 9].includes(d.open) ? d.open : 3; showFeeds(); walkFrom(['', 0, 0, 0, 0, d.x, d.y, d.z, d.yaw*180/Math.PI]); } else walkFrom(ZONES[2]); };
-$('go').onclick = () => pause(false); $('toMap').onclick = $('bM').onclick = toMap; $('bP').onclick = () => pause(true); $('save').onclick = () => { left = store() ? 'saved' : 'failed'; pause(true); }; $('quit').onclick = () => { kept = null; try { localStorage.removeItem(SAVE); } catch {} left = 'quit'; pause(true); };
+$('go').onclick = () => pause(false); $('toMap').onclick = $('bM').onclick = toMap; $('bP').onclick = () => pause(true); $('save').onclick = () => { left = store() ? 'saved' : 'failed'; net.off = true; unlink(); pause(true); }; $('quit').onclick = () => { kept = null; try { localStorage.removeItem(SAVE); } catch {} left = 'quit'; net.off = true; unlink(); pause(true); };
 if(coarse){ $('bM').textContent = '看地圖'; $('bP').textContent = '暫停／離開'; }
 $('keys').innerHTML = (coarse ? [['左邊圓盤', '走路，推到底會跑'], ['右邊畫面', '滑動轉頭']] : [['W A S D', '走路，按住 Shift 會跑'], ['空白鍵', '跳'], ['滑鼠', '轉頭'], ['E', '在監控室試開下一組畫面'], ['M', '看地圖']]).map(([k, t]) => `<dt>${k}</dt><dd>${t}</dd>`).join('');
 try { sens = +localStorage.getItem(SAVE + '.sens') || 1; } catch {} $('sens').value = sens; $('sens').oninput = e => { sens = +e.target.value; try { localStorage.setItem(SAVE + '.sens', sens); } catch {} };
@@ -186,7 +241,7 @@ for(const n of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEvent
 { const st = $('stick'), nub = st.firstChild, mv = e => { const r = st.getBoundingClientRect(); let x = (e.clientX - r.left - r.width/2)/46, y = (e.clientY - r.top - r.height/2)/46; const n = Math.hypot(x, y); if(n > 1){ x /= n; y /= n; } joy.x = x; joy.y = y; nub.style.transform = `translate(${x*40}px,${y*40}px)`; }, end = () => { joy.x = joy.y = 0; nub.style.transform = ''; }; st.onpointerdown = e => { st.setPointerCapture(e.pointerId); mv(e); }; st.onpointermove = e => st.hasPointerCapture(e.pointerId) && mv(e); st.onpointerup = st.onpointercancel = end; $('bJ').onpointerdown = () => me.want = .12; $('bE').onpointerdown = use; }
 
 /* ---------- 每一格 ---------- */
-function tick(dt){ clock += dt; if(!ready) return; if(mode === 'map'){ for(const k in hero){ const o = hero[k]; o.t = Math.min(1, o.t + dt/1.1); const e = o.t*o.t*(3 - 2*o.t); o.g.position.lerpVectors(o.from, o.to, e); o.g.position.y += Math.sin(e*Math.PI)*Math.min(5, o.from.distanceTo(o.to)*.18); o.g.rotation.y = o.face; } placeOrb(); cam.updateMatrixWorld(); placeTags(); return; }
+function tick(dt){ clock += dt; if(!ready) return; friends(dt); if(mode === 'map'){ for(const k in hero){ const o = hero[k]; o.t = Math.min(1, o.t + dt/1.1); const e = o.t*o.t*(3 - 2*o.t); o.g.position.lerpVectors(o.from, o.to, e); o.g.position.y += Math.sin(e*Math.PI)*Math.min(5, o.from.distanceTo(o.to)*.18); o.g.rotation.y = o.face; } placeOrb(); cam.updateMatrixWorld(); placeTags(); return; }
   if(!menu) move(dt); const amp = calm.matches || menu ? 0 : (me.ground ? 1 : 0)*Math.min(1, me.go/2.4)*(me.run ? 1.5 : 1), ph = me.step*Math.PI; cam.position.copy(V3(me.x, me.y, (me.ground ? me.eye ?? me.z : (me.eye = me.z)) + EYE - Math.abs(Math.sin(ph))*.028*amp)); cam.rotation.set(me.pitch, me.yaw, 0); cam.updateMatrixWorld();
   for(const o of heads){ const dx = me.x - o.x, dy = me.y - o.y; let a = Math.hypot(dx, dy) < 4 ? Math.atan2(dx, -dy) - o.face : 0; a = Math.atan2(Math.sin(a), Math.cos(a)); if(Math.abs(a) > 1.9) a = 0; o.turn += (Math.max(-1, Math.min(1, a)) - o.turn)*Math.min(1, dt*5); o.g.rotation.y = o.turn; }
   const z = zoneAt(me.x, me.y); if($('zone').textContent !== z) $('zone').textContent = z; const t = near() ? (coarse ? '按「使用」' : '按 E ') + (open >= 9 ? '重新鎖上畫面 4 到 9' : `試開畫面 ${open + 1} 到 ${open + 3}`) : ''; if($('tip').textContent !== t) $('tip').textContent = t; }
@@ -201,6 +256,7 @@ Promise.all([glb('map.glb'), glb('avatar.glb'), fetch('map.json').then(r => r.js
   SOLID = J.solids; const LM = {arch:L[0], props:L[1], upper:L[2], cast:L[3], outside:L[4]}, cache = {}; for(const n of ['arch', 'props', 'upper']) LM[n].anisotropy = 8;
   for(const o of g.scene.children.slice()){ const n = o.name, k = LM[n] ? n : 'cast'; o.traverse(m => { if(!m.isMesh) return; const id = m.material.name; m.material = cache[id + k] || (cache[id + k] = new T.MeshBasicMaterial({color:m.material.color, map:PAT[id] || null, lightMap:LM[k], lightMapIntensity:2})); m.updateMatrixWorld(); });
     if(n === 'upper') upper = o; const p = J.heads[n]; if(p){ const h = new T.Group(); h.position.copy(V3(p[0], p[1], p[2])); scene.add(h); h.updateMatrixWorld(true); scene.add(o); o.updateMatrixWorld(true); h.attach(o); heads.push({g:h, x:p[0], y:p[1], face:p[3], turn:0, name:n}); } else scene.add(o); }
+  const skin = {}; parts = {}; for(const o of av.scene.children){ const m = o.clone(); m.traverse(x => { if(x.isMesh){ const n = x.material.name; x.material = skin[n] || (skin[n] = Object.assign(new T.MeshLambertMaterial({color:x.material.color}), {name:n})); } }); parts[o.name] = m; } for(const o of net.others.values()) dress(o);
   for(const k in ROLE){ const h = av.scene.clone(), q = new T.Group(), paint = {}; h.traverse(m => { if(m.isMesh){ const n = m.material.name; m.material = paint[n] || (paint[n] = new T.MeshLambertMaterial({color:n === 'orange' ? col(ROLE[k][1]) : m.material.color})); } }); h.scale.setScalar(1.7); q.add(h); const t = new T.Sprite(new T.SpriteMaterial({map:tex(320, 110, (x, w, H) => { x.fillStyle = ROLE[k][1]; x.beginPath(); x.arc(55, 55, 52, 1.57, 4.71); x.arc(265, 55, 52, -1.57, 1.57); x.fill(); x.fillStyle = '#fff'; x.font = `900 66px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ROLE[k][0], 160, 60); }), depthTest:false})); t.scale.set(4.1, 1.41, 1); t.position.y = 4; t.renderOrder = 5; q.add(t); heroes.add(q); hero[k] = {g:q, set:false, t:1}; }
   for(const [s, w, h, x, y, z, d, bg, fg] of SIGNS) put(w, h, x, y, z, d, words(s, w, h, bg, fg || '#fff'));
   put(9.1, 1.5, 0, 8.79, 4.57, 's', tex(1820, 300, (x, w, h) => { x.fillStyle = '#101a24'; x.fillRect(0, 0, w, h); x.textBaseline = 'middle'; x.font = `900 42px ${FONT}`; [['抵達', '班機', '從哪裡來', '轉盤', '狀態'], ['13:20', 'CX 208', '香港', '1', '行李已到'], ['13:35', 'JL 097', '東京', '2', '行李已到'], ['13:50', 'TG 634', '曼谷', '1', '等待檢查']].forEach((r, j) => r.forEach((s, i) => { x.fillStyle = j ? i === 4 ? '#8fe0a8' : '#ffd76a' : '#8fb4c4'; x.fillText(s, [60, 380, 760, 1180, 1420][i], 44 + j*71); })); }));
@@ -213,8 +269,8 @@ Promise.all([glb('map.glb'), glb('avatar.glb'), fetch('map.json').then(r => r.js
   J.lamps.forEach(([x, y, z, w, d]) => { const m = new T.Mesh(new T.PlaneGeometry(w - .1, d - .1), new T.MeshBasicMaterial({color:col('#fffaf0')})); m.rotation.x = Math.PI/2; m.position.copy(V3(x, y, z)); upper.add(m); });
   ready = true; showStep(0); setMode('map'); $('enter').disabled = false; readSave(); label(); if(self.MAP_TEST) self.MAP_TEST(API);
 }).catch(e => { $('enter').textContent = '載入失敗，請重新整理'; console.error(e); });
-showStep(0); setMode('map'); size();
-const API = {T, scene, cam, renderer, me, keys, orb, CAMS, ZONES, STEPS, feeds, heads, tick, draw, move, walkFrom, toMap, pause, showStep, use, feed, aimFeed, setMode, solids:() => SOLID, set:o => { if('open' in o) open = o.open; if('clock' in o) clock = o.clock; showFeeds(); }, state:() => ({mode, menu, left, open, kept})};
+showStep(0); setMode('map'); size(); roster(); link();
+const API = {net, unlink, T, scene, cam, renderer, me, keys, orb, CAMS, ZONES, STEPS, feeds, heads, tick, draw, move, walkFrom, toMap, pause, showStep, use, feed, aimFeed, setMode, solids:() => SOLID, set:o => { if('open' in o) open = o.open; if('clock' in o) clock = o.clock; showFeeds(); }, state:() => ({mode, menu, left, open, kept})};
 let last = 0, slow = 0; if(!self.MAP_TEST) (function loop(t){ const dt = Math.min(.05, (t - last)/1000 || 0); last = t; tick(dt); slow = mode === 'walk' && !menu && dt > .03 ? slow + dt : Math.max(0, slow - dt); if(slow > 2 && ratio > .8){ ratio = Math.max(.75, ratio*.8); slow = 0; size(); } draw(); requestAnimationFrame(loop); })(0);
 }
 </script>
