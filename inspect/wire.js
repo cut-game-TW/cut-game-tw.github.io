@@ -1,7 +1,7 @@
 /* 公開網頁的連線，不用登入。介面和 net.js 的 Wire 一樣：fast、slow、up、lost、peers、leave。
    先用 Supabase Realtime 廣播找到同房間的人（不存任何資料），再用 WebRTC 讓玩家的瀏覽器直接互傳。
    直接互傳不通的人（有些公司網路、行動網路）改走 Supabase 轉送，次數減少，免費額度才夠：每秒 100 則、每月 200 萬則。
-   訊息 {k 誰, to 給誰, t 種類}：hi 剛進來、s 房間和要求 d、f 位置和聲音 d、b 還在、x 離開、o 和 a 是 WebRTC 的牽線 */
+   訊息 {k 誰, to 給誰, t 種類}：hi 剛進來、s 房間和要求 d、f 位置和聲音 d、b 還在（n 是 s 的編號，發現漏收就用 q 要一份）、x 離開、o 和 a 是 WebRTC 的牽線 */
 {
 const URL_ = 'wss://dqskygbnqseqyafscalb.supabase.co/realtime/v1/websocket', KEY = 'sb_publishable_XpH0MueRSL4m2ShpcZyEEQ_o5Kfdzvq';
 const ICE = [{urls:['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302']}, {urls:'stun:stun.cloudflare.com:3478'}];
@@ -29,6 +29,7 @@ self.publicWire = code => new Promise(done => {
     if(!p){ if(all.size >= MOST) return; all.set(m.k, p = {k:m.k, fast:{}, slow:{}, ns:-1, nf:-1, tries:0, next:0}); if(m.t !== 'hi') cast({t:'hi', n:ns, d:me.slow}); }
     p.at = now(); if(m.t === 'hi') tell(p);
     if((m.t === 's' || m.t === 'hi') && m.d && typeof m.d === 'object' && m.n >= p.ns){ p.ns = m.n; p.slow = m.d; p.said = true; met = true; hi = 0; }
+    if(m.t === 'b' && m.n > p.ns && p.at - (p.q || 0) > 400){ p.q = p.at; cast({t:'q', to:p.k}); } if(m.t === 'q') tell(p);
     if(m.t === 'f' && m.d && typeof m.d === 'object' && m.n > p.nf){ p.nf = m.n; p.fast = m.d; }
     if(m.t === 'o') answer(p, m); if(m.t === 'a' && p.pc && p.try === m.i && p.pc.signalingState === 'have-local-offer') p.pc.setRemoteDescription({type:'answer', sdp:String(m.sdp)}).catch(() => shut(p)); }
 
@@ -46,7 +47,7 @@ self.publicWire = code => new Promise(done => {
   /* ---------- 送 ---------- */
   const post = (c, m) => { try { c.send(JSON.stringify(m)); } catch {} };
   const tell = p => { const m = {t:'s', n:ns, d:me.slow}; if(direct(p)) post(p.S, m); else cast({...m, to:p.k}); };
-  function slow(o){ merge(me.slow, o); ns++; const m = {t:'s', n:ns, d:me.slow}; let miss = false; for(const p of all.values()) if(direct(p)) post(p.S, m); else miss = true; if(miss) cast(m); }
+  function slow(o){ merge(me.slow, o); ns++; const m = {t:'s', n:ns, d:me.slow}; me.b = now() - 1000; let miss = false; for(const p of all.values()) if(direct(p)) post(p.S, m); else miss = true; if(miss) cast(m); }
   function fast(o){ merge(me.fast, o); nf++; const m = {t:'f', n:nf, d:me.fast}, t = now(); let miss = false; for(const p of all.values()) if(flows(p)){ if(p.F.bufferedAmount < 65536) post(p.F, m); } else miss = true; if(!miss) return;
     // 轉送：說話時每包都送；走動一秒 4 次；站著一秒 1 次
     const v = me.fast.v?.[0] || 0, s = JSON.stringify([me.fast.p?.slice(0, 7), me.fast.s, me.fast.p?.[8]]); if(v === voice && t - fastAt < (s === spot ? 1000 : 250)) return; voice = v; spot = s; fastAt = t; cast(m); }
@@ -57,7 +58,7 @@ self.publicWire = code => new Promise(done => {
     // 隊友沒有聲音時，先問伺服器在不在，才分得出是他斷線還是我斷線
     if([...all.values()].some(p => t - p.at > 2500) && t - pinged > 2000){ pinged = t; asked ||= t; raw('heartbeat', {}, 'phoenix'); }
     let miss = false; for(const p of all.values()){ if(direct(p)){ if(t - (p.b || 0) > 1000){ p.b = t; post(p.S, {t:'b'}); } } else { miss = true; if(!relayOnly && self.RTCPeerConnection && up && me.k < p.k && t > p.next) offer(p); } }
-    if(miss && t - (me.b || 0) > 1500){ me.b = t; cast({t:'b'}); } }, 250);
+    if(miss && t - (me.b || 0) > 1500){ me.b = t; cast({t:'b', n:ns}); } }, 250);
   // 手機切到別的 App 再回來，中間沒有在跑，不能當成大家都斷線
   function peers(){ const t = now(), gap = t - looked; looked = t; if(gap > 2000) for(const p of all.values()) p.at = Math.max(p.at, t - 500); for(const [k, p] of all) if(t - p.at > GONE){ shut(p); all.delete(k); } return [...all.values()].filter(p => p.said).map(p => ({slow:p.slow, fast:p.fast})); }
   const bye = () => { cast({t:'x'}); for(const p of all.values()) if(direct(p)) post(p.S, {t:'x'}); };
