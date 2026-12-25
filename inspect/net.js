@@ -30,13 +30,17 @@ class Room {
   person(id){ return this.list.find(p => p.id === id); }
   name(k){ const s = this.R.seats[k]; return !s ? '' : s.bot ? CORE.t('bot') : this.R.who[s.id]?.[0] || CORE.t('someone'); }
   // 進度最落後的真人。電腦不算
-  behind(){ return Object.entries(this.R.who).filter(([id]) => KEYS.some(k => this.R.seats[k]?.id === id)).map(([id, [name, done]]) => ({id, name, done:Math.max(done, this.R.crew?.find(c => this.R.seats[c.k]?.id === id)?.d || 0)})).sort((a, b) => a.done - b.done)[0]; }
+  behind(){ return Object.entries(this.R.who).filter(([id]) => KEYS.some(k => this.R.seats[k]?.id === id)).map(([id, [name, done]]) => ({id, name, done:Math.max(done, this.R.crew?.find(c => this.R.seats[c.k]?.id === id)?.d || 0)})).sort((a, b) => a.done - b.done)[0] || {name:'', done:0}; }
   // 存檔裡還沒回來的人
   away(k){ return this.R.load && !this.R.seats[k] ? this.R.crew.find(c => c.k === k) : null; }
   // 認人：先看瀏覽器代號，同一台有兩個人就看名字；換了瀏覽器的人，名字一樣也算
   home(id){ const R = this.R, [n, , p] = R.who[id] || [], free = R.crew.filter(c => !R.seats[c.k]); return free.find(c => c.p === p && c.n === n) || free.find(c => c.p === p) || free.find(c => c.n === n); }
   store(){ const R = this.R, G = R?.G; if(!G || !this.game || R.ph !== 'play' || !R.sv || !this.seat || G.bots.length !== 3 - R.crew.length) return; const g = G.phase === 'end' ? null : copy(G), key = R.sv + JSON.stringify(g); if(key === this.kept) return; this.kept = key; CORE.saves.put({id:R.sv, at:Date.now(), lv:R.lv, left:this.game.time(G), crew:R.crew.map(c => ({...c, d:Math.max(c.d, R.who[R.seats[c.k]?.id]?.[1] || 0)})), g}); }
   full(){ return !!this.R && KEYS.every(k => this.R.seats[k]); }
+  // 還沒選角色的人。可以開始：位子都滿、至少一個是真人、房間裡每個人都有角色（沒角色的人進不了關卡）
+  idle(){ return this.R.order.filter(id => !KEYS.some(k => this.R.seats[k]?.id === id)); }
+  bots(){ return KEYS.every(k => this.R.seats[k]?.bot); }
+  set(){ return this.full() && !this.bots() && !this.idle().length; }
   ask(...c){ if(!this.R) return; if(this.host){ this.obey(this.me.id, c); this.on(); } else { this.asks.push([++this.n, c]); if(this.asks.length > 20) this.asks.shift(); this.push(true); } }
   // 開局先等每個人看完漫畫，時間才開始走。R.hold 是還沒看完的人；空的或 null 就是開始了。電腦不用等，最多等 WAIT
   hold(){ const R = this.R; R.hold = KEYS.map(k => R.seats[k]?.id).filter(Boolean); this.holdAt = now(); }
@@ -61,7 +65,7 @@ class Room {
     if(this.wire.lost()) return this.leave('lost'); if(had !== this.list.length) this.on(); if(t - (this.keptAt || 0) > 3000){ this.keptAt = t; this.store(); } this.push(t - this.sent > 4000 && this.host); }
 
   rule(t, dt){ const R = this.R, was = JSON.stringify([R.order, R.who, R.seats, R.ph, R.lv, R.out, R.ack]);
-    for(const p of this.list){ const s = p.slow; if(R.out.includes(p.id)) continue; if(s.bye){ if(R.order.includes(p.id)) this.gone(p.id); continue; } if(!R.order.includes(p.id)){ if(R.order.length >= 3 || R.ph === 'play' && !KEYS.some(k => R.seats[k]?.id === p.id)) continue; R.order.push(p.id); }
+    for(const p of this.list){ const s = p.slow; if(R.out.includes(p.id)) continue; if(s.bye){ if(R.order.includes(p.id)) this.gone(p.id); continue; } if(!R.order.includes(p.id)){ if(R.order.length >= 3 || R.ph === 'play' && !KEYS.some(k => R.seats[k]?.id === p.id)) continue; R.order.push(p.id); if(R.ph === 'map') R.ph = 'room'; }
       R.who[p.id] = [CORE.clean(s.n, 8) || CORE.t('someone'), Math.max(0, Math.min(CORE.LEVELS, s.d | 0)), CORE.clean(s.p, 10)]; const a = R.ack[p.id] || 0; if(Array.isArray(s.a)) for(const q of s.a.slice(0, 20)) if(Array.isArray(q) && q[0] > (R.ack[p.id] || 0) && Array.isArray(q[1])){ if(q[1][0] === 'g' && !this.game) break; R.ack[p.id] = q[0]; try { this.obey(p.id, q[1]); } catch(e){ console.warn(e); } } }
     for(const id of R.order.slice()) if(id !== this.me.id && t - (this.seen.get(id) ?? this.born) > (this.quit.has(id) ? -1 : R.ph === 'play' ? 60000 : 5000)) this.gone(id);
     R.who[this.me.id] = [this.me.name || CORE.t('someone'), this.me.done, this.me.pid]; if(R.load && R.ph === 'room') for(const id of R.order) if(!KEYS.some(k => R.seats[k]?.id === id)){ const c = this.home(id); if(c) R.seats[c.k] = {id}; }
@@ -76,11 +80,11 @@ class Room {
     if(R.load?.g && /^(seat|stand|bot|map)$/.test(c)) return;
     if(c === 'seat' && R.ph === 'room' && KEYS.includes(x) && (!R.seats[x] || host && R.seats[x].bot)){ if(mine) R.seats[mine] = null; R.seats[x] = {id}; }
     if(c === 'stand' && R.ph === 'room' && mine) R.seats[mine] = null;
-    if(!host) return; if(c === 'resume' && R.load?.g && R.ph === 'room' && this.full()){ const s = CORE.saves.get(R.sv); if(s?.g){ R.ph = 'play'; R.lv = s.lv; R.G = copy(s.g); R.re = 1; R.no++; } R.load = null; return; }
+    if(!host) return; if(c === 'resume' && R.load?.g && R.ph === 'room' && this.set()){ const s = CORE.saves.get(R.sv); if(s?.g){ R.ph = 'play'; R.lv = s.lv; R.G = copy(s.g); R.re = 1; R.no++; } R.load = null; return; }
     if(c === 'bot' && R.ph === 'room' && KEYS.includes(x)){ if(!R.seats[x]) R.seats[x] = {bot:1}; else if(R.seats[x].bot) R.seats[x] = null; }
     if(c === 'kick' && x !== this.me.id && R.order.includes(x)){ R.out.push(x); this.gone(x); }
-    if(c === 'map' && this.full()){ R.ph = 'map'; R.load = null; } if(c === 'back'){ R.ph = 'room'; R.G = null; }
-    if(c === 'go' && R.ph === 'map' && this.full() && CORE.MULTI.includes(x) && CORE.open(x, this.behind().done)){ R.ph = 'play'; R.lv = x; R.G = null; R.re = 0; R.no++; this.hold(); const old = R.crew, who = c => c.p + c.n; R.crew = KEYS.filter(k => R.seats[k].id).map(k => { const [n, d, p] = R.who[R.seats[k].id]; return {p, n, d, k}; }); if(!R.sv || !old || old.map(who).sort().join() !== R.crew.map(who).sort().join()) R.sv = Math.random().toString(36).slice(2, 10); }
+    if(c === 'map' && R.ph === 'room' && this.set()){ R.ph = 'map'; R.load = null; } if(c === 'back'){ R.ph = 'room'; R.G = null; }
+    if(c === 'go' && R.ph === 'map' && this.set() && CORE.MULTI.includes(x) && CORE.open(x, this.behind().done)){ R.ph = 'play'; R.lv = x; R.G = null; R.re = 0; R.no++; this.hold(); const old = R.crew, who = c => c.p + c.n; R.crew = KEYS.filter(k => R.seats[k].id).map(k => { const [n, d, p] = R.who[R.seats[k].id]; return {p, n, d, k}; }); if(!R.sv || !old || old.map(who).sort().join() !== R.crew.map(who).sort().join()) R.sv = Math.random().toString(36).slice(2, 10); }
     if(c === 'again' && R.ph === 'play'){ R.G = null; R.re = 0; R.no++; this.hold(); } }
 }
 self.NET = {KEYS, local, Room, async open(code, me, make, save){ const wire = local ? localWire(code) : await publicWire(code); return wire && new Room(wire, code, me, make, save); }, able:async () => true};
