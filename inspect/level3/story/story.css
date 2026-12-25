@@ -1,0 +1,19 @@
+/* 劇情漫畫。原始檔在 story/player/ */
+#story{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:rgba(12,22,28,.86);outline:0}
+#story.fin{background:#0c161c}/* 破關後：結算在下面，先不要透出來 */
+#story .st-view{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;cursor:pointer;display:flex;scrollbar-width:thin;scrollbar-color:#fff6 transparent}
+#story img{display:block;height:auto;flex:none;margin:auto;border-radius:6px;box-shadow:0 10px 34px rgba(0,0,0,.45)}
+#story .st-load{margin:auto;color:#fff;font-weight:900;font-size:18px}
+#story button{min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#fff6df;color:#17343a;font:900 16px/1.1 inherit;font-family:inherit;cursor:pointer}
+#story button:disabled{visibility:hidden}
+#story button:focus-visible{outline:3px solid #f6c02f;outline-offset:2px}
+#story .st-skip{position:absolute;z-index:1;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
+#story .st-bar{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;width:min(640px,100%);margin:0 auto}
+#story .st-prev{justify-self:start}#story .st-bar .st-next{justify-self:end;background:#f6c02f}
+#story .st-count{color:#fff;font-weight:900;font-variant-numeric:tabular-nums}
+/* 直的手機：跳過放在圖的上面一排，不蓋到畫。橫的手機：按鈕放右邊，把高度留給圖 */
+@media (max-width:760px) and (orientation:portrait){#story .st-skip{position:static;align-self:flex-end}}
+@media (max-height:480px) and (orientation:landscape){#story{flex-direction:row}#story .st-skip{bottom:auto}#story .st-bar{width:auto;margin:0;grid-template-columns:none;align-content:end;justify-items:end}#story .st-bar>*{justify-self:end}}
+/* 多人版：等隊友看完漫畫。這時手冊關不掉，所以蓋在「合上手冊」上面。多人版開手冊時會藏起其他東西，這個要留著 */
+#storyWait{visibility:visible!important;position:fixed;z-index:59;top:calc(100% - 44px);left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:max-content;max-width:94vw;box-sizing:border-box;padding:3px 18px;border-radius:12px;background:#17343a;color:#fff6df;font-weight:900;font-size:16px;line-height:1.3;text-align:center;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#storyWait[hidden]{display:none}

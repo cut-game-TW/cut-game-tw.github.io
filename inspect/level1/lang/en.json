@@ -1,0 +1,787 @@
+{
+ "cover": {
+  "title": "Handbook",
+  "level": "Level 1",
+  "place": "Airport",
+  "prev": "Previous page",
+  "next": "Next page",
+  "more": "Scroll down"
+ },
+ "book": {
+  "tab": "Tasks",
+  "tabs": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "Suspects",
+   "Notes",
+   "Team"
+  ],
+  "now": "What to do now",
+  "go": "Go to page {p}",
+  "goLast": "Go to Suspects",
+  "left": "{n} more to go after this",
+  "last": "This is the last step",
+  "win": "How to win",
+  "rules": "Rules",
+  "find": "How to find the culprits",
+  "page": "Page {p}",
+  "hint": "Hint: {t}",
+  "ask": "Hint ({n} left)",
+  "shut": "Close handbook",
+  "back": "Back to the keypad"
+ },
+ "win": [
+  "Find the contraband",
+  "Use the five clues to work out which two of the five travelers are the culprits",
+  "Walk up to the culprits and arrest them. Catch both and you win"
+ ],
+ "find": {
+  "look": "Five travelers are lined up in the Arrivals Hall, and two of them are the culprits. Open their suitcases to see each one's destination and sticker. You can look any time, with no waiting.",
+  "shade": {
+   "me": "You carry the detector, so opening a traveler's suitcase also shows you the shadow inside.",
+   "bot": "Only the Inspector's detector can see the shadow inside a suitcase. The Inspector checks them without being asked and tells you."
+  },
+  "clues": "There are five clues about the culprits. You start with one, each lock you open gives you another, and the contraband itself is the last. Compare them with the five travelers. With all five, you can be sure who the two culprits are.",
+  "early": "You can arrest people once the contraband is found. If you get lucky and find it early, don't rush. With too few clues it's easy to pick the wrong person.",
+  "aim": "Check the words on screen before you act. If it says \"arrest\", {hit} and you arrest that person. If it says \"look\", you only look in the suitcase."
+ },
+ "rules": {
+  "role": "You are the {name}. {skill} You can only use your own skill. Your two computer teammates do the rest.",
+  "open": "You can open anything on the map. Some things hold a sealed box marked \"Detector needed\". Only the Inspector can see inside those, and most of them hold junk.",
+  "time": "You have {min} minutes. When time runs out, the culprits fly away and you lose.",
+  "free": "There's no time limit this game, so take your time.",
+  "once": "Hit a traveler before you find the contraband and you only startle them. After that, hitting a traveler is an arrest. Arrest one wrong person and you lose.",
+  "wait": "If something turns out to be empty, wait {empty} seconds before opening the next one. Travelers' suitcases have no wait. After a wrong code, wait {sec} seconds before trying again.",
+  "clock": "The clock keeps running while you read the handbook.",
+  "auto": "Every clue you and your teammates find is saved on the Notes page, so you can always look back.",
+  "mate": "Your computer teammates tell you what they see, but working out the answer is up to you. To ask for help, open the Team page.",
+  "hint": "Stuck? Go to the page you're working on and press \"Give me a hint\".",
+  "key": "Left-click to open things. With nothing nearby, you just swing your hand. Press E for the keypad and the safe, and Q for the handbook.",
+  "touch": "Press Use to open things. With nothing nearby, you just swing your hand. The Handbook button is at the top right.",
+  "hit": "You can hit your teammates. They stumble back a few steps but don't get hurt."
+ },
+ "tasks": {
+  "t": {
+   "n1": "Read the riddle on page 1 and guess which room hides the note. The Watcher will tell you what it's hidden in",
+   "a1": "You can read this note. Open the Team page and tell the Watcher the four symbols",
+   "n2": "Page 2 has two riddles, one for the room and one for the object. The second note is in a sealed box there. When you find it, call the Inspector",
+   "a2": "The Watcher will tell you the color order on screen 4. Check it against the line on the note, then open the Team page and ask the Inspector to open the safe",
+   "pl": "You need metal plates to repair the broken symbols. Open the Team page and send the Inspector to scan rooms until you know which one has them",
+   "a3": "Use the metal plates to complete the broken symbols, then tell the Watcher on the Team page",
+   "it": "Each of the four riddles on page 4 is a room. The Watcher will name three objects. Cross out the rooms they're in. The contraband is in a sealed box in the room that's left",
+   "who": "Use the clues to work out the two culprits, walk up to them, and {hit} to arrest them"
+  },
+  "c": {
+   "pl": "You need metal plates to repair the broken symbols. Open the Team page and send the Inspector to scan rooms until you know which one has them",
+   "who": "Use the clues to work out the two culprits, walk up to them, and {hit} to arrest them",
+   "n1": "Read the riddle on page 1 and guess which room hides the note. Then watch screen 2 in the CCTV Room to see what it's hidden in",
+   "a1": "The Translator will describe four symbols. Press them in order on the keypad in the CCTV Room",
+   "n2": "Page 2 has two riddles, one for the room and one for the object. The second note is in a sealed box there. When you find it, call the Inspector",
+   "a2": "Watch screen 4 in the CCTV Room and note the order the suitcases open. Then open the Team page and ask the Inspector to open the safe",
+   "a3": "The Translator will tell you the symbols on the torn note. Complete them with the metal plates, then press them in order on the keypad in the CCTV Room",
+   "it": "Each of the four riddles on page 4 is a room. See which three objects are on screens 7 to 9 and cross out the rooms they're in. The contraband is in a sealed box in the room that's left"
+  },
+  "i": {
+   "who": "Use the clues to work out the two culprits, walk up to them, and {hit} to arrest them",
+   "n1": "Read the riddle on page 1 and guess which room hides the note. The Watcher will tell you what it's hidden in",
+   "a1": "The Translator and the Watcher are opening the first lock. Meanwhile, go to the Arrivals Hall and look in the five travelers' suitcases",
+   "n2": "The Translator will read you two riddles, one for the room and one for the object. The second note is in a sealed box there, and only your detector can see it",
+   "a2": "The Watcher will tell you the color order, and the Translator which symbol each color is. Once you know both, open the safe in Contraband Storage",
+   "pl": "You need metal plates to repair the broken symbols. They're in a sealed box somewhere. Walk around with the detector. More bars means closer",
+   "a3": "Use the metal plates to complete the broken symbols, then tell the Watcher on the Team page",
+   "it": "Each of the four riddles on page 4 is a room. The Watcher will name three objects. Cross out the rooms they're in, then search the sealed boxes in the room that's left"
+  }
+ },
+ "role": {
+  "name": {
+   "t": "Translator",
+   "i": "Inspector",
+   "c": "Watcher"
+  },
+  "skill": {
+   "t": "You can read the foreign notes and riddles.",
+   "i": "Your detector sees inside sealed boxes, and you can open the safe.",
+   "c": "You can watch the cameras and use the symbol keypad."
+  },
+  "title": "Who do you want to be?",
+  "note": "You can only use this person's skill for the whole game. The computer plays the other two.",
+  "all": "You can open anything on the map.",
+  "go": "Start as the {name}",
+  "pick": "Pick someone first"
+ },
+ "sign": {
+  "shape": [
+   "like an octopus, with a round head and three legs below",
+   "like a face from the side, with the nose pointing right",
+   "like a crooked star"
+  ],
+  "mark": [
+   "with a dot in the middle",
+   "with a line across the middle",
+   "empty in the middle, with a gap in the outline"
+  ],
+  "short": [
+   "Octopus",
+   "Face",
+   "Crooked star"
+  ],
+  "ms": [
+   "Dot",
+   "Line",
+   "Gap"
+  ],
+  "one": "{^s}, {m}",
+  "nth": "No. {n} is {s}, {m}",
+  "torn": "No. {n} has a torn outline, {m}",
+  "tornMark": [
+   "and only the dot in the middle is left",
+   "and only the line across the middle is left",
+   "and there's nothing in the middle"
+  ],
+  "order": "Press in order",
+  "back": "Press in reverse order"
+ },
+ "log": {
+  "saw": "On screen 2 I saw someone hide a note in a {x}.",
+  "signs": "There are four symbols on the note. {x}.",
+  "riddles": "I translated the riddles on the second note. The room: \"{a}\" The object: \"{b}\"",
+  "belt": "On screen 4, the suitcases open in this order: {x}.",
+  "clue": "Culprit clue: {x}.",
+  "colors": "The second note has four colors. {x}. It also says \"{o}\".",
+  "color": "{^c} is {s}, {m}",
+  "paper3": "The note from the safe has four symbols. {x}.",
+  "plates": "These are the two metal plates. {x}.",
+  "plate": "The one with {n} notches has an outline {s}",
+  "four": "I translated the riddles for the four rooms. They're on page 4 of the handbook.",
+  "fourLog": "Riddles for the four rooms: {x}",
+  "clips": "The culprit carried the box away from these three objects: {x}.",
+  "shape": "The contraband has a {x} shadow.",
+  "man": "I checked the {who}. The shadow in the suitcase is {x}.",
+  "need": "a sealed box, detector needed",
+  "empty": "nothing",
+  "clothes": "ordinary clothes",
+  "decoy": "{x}, not contraband",
+  "n1": "the first note",
+  "n2": "the second note!",
+  "pl": "two metal plates!",
+  "it": "the contraband!",
+  "inside": "Inside the {at}: {x}.",
+  "bars0": "No signal in the {room}. It's not this one.",
+  "bars1": "Bars in the {room}: only {n}. It's not this one.",
+  "bars4": "It's the {room}! I get {n} bars. The sealed boxes are in: {x}.",
+  "open1": "The first lock is open. Screens 4 to 6 are on.",
+  "open2": "The safe is open! The detector is stronger now, and there's another note and a letter inside.",
+  "open3": "The third lock is open. Screens 7 to 9 are on.",
+  "wrong1": "Wrong code. The keypad is off for {sec} seconds. Tell me again after that.",
+  "wrong3": "Wrong code. The keypad is off for {sec} seconds. Tell me again after that.",
+  "wrong2": "Wrong code. The safe is off for {sec} seconds.",
+  "catch": "We arrested the {who}, a real culprit!",
+  "come": "Got it. I'm on my way.",
+  "press": "OK, I'll press what you told me."
+ },
+ "ouch": [
+  "Hey! That hurts!",
+  "What was that for?",
+  "Wrong person!",
+  "I'm on your side!"
+ ],
+ "decoy": [
+  "a whole case of instant noodles",
+  "a hair dryer",
+  "three pairs of smelly socks",
+  "a rubber duck",
+  "an alarm clock, still ringing",
+  "Mom's homemade pickles",
+  "a box of building blocks",
+  "Grandma's false teeth",
+  "a flashlight with dead batteries",
+  "a toy dinosaur",
+  "twelve toothbrushes",
+  "a singing birthday card"
+ ],
+ "bag": {
+  "empty": "It's empty.",
+  "emptyWait": "It's empty. Wait {n} seconds before opening the next one.",
+  "busy": "You're still tidying up the last one. {n} seconds left.",
+  "ready": "All tidy. You can open this now.",
+  "clothes": "Just ordinary clothes.",
+  "n1": "You found the first note!",
+  "n1me": "You found the first note! It's in a foreign language, and you can read it.",
+  "n1you": "You found the first note! It's in a foreign language, so the Translator has to read it.",
+  "gone": "The thing inside has already been taken.",
+  "need": "Detector needed",
+  "needT": "There's a sealed box inside that won't open. Only the Inspector's detector can see what's in it.",
+  "called": "The Inspector will come, take a look and tell you.",
+  "call": "Call the Inspector",
+  "scan": "Scanning… {n}",
+  "decoy": "It's {x}. Not contraband.",
+  "n2": "You found the second note! It's in a foreign language, so the Translator will come and read it.",
+  "n2me": "You found the second note! It's in a foreign language, and you can read it.",
+  "pl": "You found two metal plates! They have symbol outlines on them.",
+  "it": "You found the contraband! It has a {x} shadow. You can arrest people now.",
+  "take": "Take it",
+  "book": "Open handbook",
+  "leave": "Leave",
+  "open": "Open",
+  "trav": "Destination and sticker are in your handbook. The shadow inside has to wait for the Inspector's detector.",
+  "travSeen": "Destination and sticker are in your handbook. The Inspector has already checked the shadow.",
+  "travMe": "The destination, sticker and shadow are all in your handbook.",
+  "aria": "Destination: {d}. Sticker: {s}.",
+  "ariaShade": " Shadow: {h}."
+ },
+ "tip": {
+  "open": "{^hit} to open the {x}",
+  "look": "{^hit} to look in the {x}",
+  "mate": "{^hit} to hit the {x}",
+  "trav": "{^x}",
+  "catch": "{^hit} to arrest the {x}",
+  "pad": "{go}use the symbol keypad",
+  "padNo": "Only the Watcher can use this. Tell them the symbols on the Team page",
+  "safe": "{go}open the safe",
+  "safeNo": "Only the Inspector can open this. Tell them the order on the Team page",
+  "safeDone": "The safe is already open",
+  "hitTrav": "You startled the {x}. Find the contraband before you arrest anyone",
+  "hitOther": "You hit a bystander. The culprits are among the five travelers in line",
+  "catch1": "One culprit caught. One more to go!",
+  "now": "You found the contraband. You can arrest people now!",
+  "newClue": "New culprit clue in your handbook",
+  "walk": "You have to walk there yourself",
+  "resume": "This is your saved game. You are the {name}. To change roles, go to the map and press \"Give up this game\""
+ },
+ "pad": {
+  "safe": "Safe",
+  "keys": "Symbol keypad",
+  "won": [
+   "Correct! Screens 4 to 6 are on, and your handbook has a new page.",
+   "The safe is open! The detector is stronger now, and there's a torn note and a letter inside.",
+   "Correct! Screens 7 to 9 are on, and your handbook has a new page."
+  ],
+  "early": "There's another lock here. The note with its code is in the safe.",
+  "wrong": "Wrong code. Wait {n} seconds.",
+  "more": "{n} pressed, {m} to go.",
+  "ask": "Press the four symbols in order.",
+  "exitSafe": "Leave the safe",
+  "exitKeys": "Leave the keypad",
+  "clear": "Clear",
+  "aria": "Symbol in row {r}, column {c}"
+ },
+ "page": {
+  "room": "Which room is it in?",
+  "thing": "What is it hidden in?",
+  "foreign": "It's in a foreign language. Only the Translator can read it.",
+  "foreignWait": "They're reading it now and will tell you.",
+  "saw": "The Watcher saw it on screen 2: the note is hidden in a {x}.",
+  "sawMe": "You saw it on screen 2: the note is hidden in a {x}.",
+  "sawWait": "The Watcher is checking screen 2 and will tell you what the note is hidden in.",
+  "sawGo": "Screen 2 in the CCTV Room recorded someone hiding the note. Stand in front of it for a moment and it goes in your handbook.",
+  "signs": "The Translator's four symbols",
+  "paper3": "The Translator's four symbols",
+  "toTell": "Tell the Watcher",
+  "toSafe": "Tell the Inspector",
+  "botPress": "The Translator and the Watcher are opening this lock together.",
+  "mePress": "Go to the keypad in the CCTV Room and press them in order, 1 to 4.",
+  "ok1": "Lock open. Screens 4 to 6 are on",
+  "ok2": "The safe is open",
+  "ok3": "Lock open. Screens 7 to 9 are on",
+  "sealed": "The second note is in a sealed box. When you open something and see a sealed box, call the Inspector.",
+  "sealedMe": "The second note is in a sealed box. Only your detector can see it.",
+  "tapNumber": "Tap a symbol to number it.",
+  "hand": "The note says: \"{o}\"",
+  "belt": "Order the suitcases open on screen 4",
+  "beltWait": "The Watcher is checking screen 4 and will tell you the color order.",
+  "beltGo": "Watch screen 4 in the CCTV Room. Four suitcases open one after another. See all four and they go in your handbook.",
+  "safeMe": "Go to Contraband Storage and open the safe.",
+  "lock3": "The code for this lock is in the safe. Open the safe first.",
+  "torn": "{n} (torn)",
+  "noPlate": "Two symbols have torn outlines. A sealed box somewhere in the airport holds two metal plates that fill them in.",
+  "sendTip": "Open the Team page and send the Inspector to scan rooms.",
+  "barsTip": "More bars on the detector means you're closer.",
+  "plate": "Count the notches on the edge of a plate. That's the number of the symbol it repairs.",
+  "plateTile": "Metal plate",
+  "plateAria": "Metal plate with {n} notches",
+  "four": "The contraband is in one of these four rooms. Tap a room to cross it out once you've ruled it out.",
+  "clips": "The culprit carried the box away from these three objects, so the contraband isn't in their rooms",
+  "clipsWait": "The Watcher is checking screens 7 to 9 and will tell you where the culprit has been.",
+  "clipsGo": "Watch screens 7 to 9 in the CCTV Room. The culprit visited three places but left each one still holding the box, so the contraband isn't there.",
+  "gotIt": "You found the contraband",
+  "men": "Two of these five travelers are the culprits. They're all lined up in the Arrivals Hall. Open their suitcases to see each one's destination and sticker. You can look any time, with no waiting.",
+  "menShade": {
+   "me": " Your detector shows you the shadow inside as well.",
+   "bot": " The Inspector will tell you about the shadow inside."
+  },
+  "menCut": " Tap a traveler to cross them out once you've ruled them out.",
+  "menCatch": "You can arrest people now! Walk up to a culprit. If the screen says \"arrest\", {hit} and you arrest them. If it says \"look\", you only look in the suitcase. Arrest one wrong person and you lose.",
+  "menFew": "Clues so far: {n}. You need all five to be sure who the two culprits are.",
+  "noClue": "Not found yet",
+  "unseen": "Not opened yet",
+  "shape": "Shadow?",
+  "caught": "Caught"
+ },
+ "clue": {
+  "some": [
+   "At least one culprit is flying to {v}",
+   "At least one culprit's suitcase has a {v} sticker",
+   "At least one culprit's suitcase has a {v} shadow inside"
+  ],
+  "none": [
+   "Neither culprit is flying to {v}",
+   "Neither culprit's suitcase has a {v} sticker",
+   "Neither culprit's suitcase has a {v} shadow inside"
+  ],
+  "same": [
+   "Both culprits are flying to the same place",
+   "Both culprits have the same sticker",
+   "Both culprits have the same shadow"
+  ],
+  "diff": [
+   "The two culprits are flying to different places",
+   "The two culprits have different stickers",
+   "The two culprits have different shadows"
+  ]
+ },
+ "how": {
+  "h": "How do clues work? A small example",
+  "set": "Say there are only three travelers: A, B and C. A is flying to Tokyo. B and C are both flying to Paris.",
+  "a": "If a clue says \"At least one culprit is flying to Tokyo\", the culprits can't be B and C, because neither of them is going there. So A must be a culprit.",
+  "b": "If a clue says \"The two culprits are flying to different places\", B and C can't both be culprits, because they're both going to Paris.",
+  "c": "If a clue says \"Neither culprit is flying to Sydney\", anyone going to Sydney is innocent. Cross them out right away.",
+  "end": "\"At least one\" means it could be just one of them, or both."
+ },
+ "val": [
+  [
+   "Tokyo",
+   "Paris",
+   "Sydney"
+  ],
+  [
+   "star",
+   "heart",
+   "lightning"
+  ],
+  [
+   "round",
+   "long",
+   "bottle-shaped"
+  ]
+ ],
+ "from": [
+  "Handbook, page one",
+  "CCTV screen 5",
+  "Letter in the safe",
+  "CCTV screen 8",
+  "The contraband's shadow"
+ ],
+ "hints": {
+  "a1": {
+   "t": "Open the Team page. There are four slots. Tap a slot, then choose the outer shape and the mark in the middle.",
+   "i": "You don't have to do anything for this lock. The Translator and the Watcher will open it. Go look in the travelers' suitcases.",
+   "c": "The CCTV Room is upstairs. Take the stairs on the right side of the Waiting Area, then stand in front of the wall of screens to use the keypad."
+  },
+  "a2": [
+   "When screen 4 has shown \"START\", note the colors of the four suitcases. Then check whether the note says to press in order or in reverse.",
+   "Press in this order: {x}."
+  ],
+  "a3": [
+   "The number of notches on a plate tells you which symbol it repairs. A symbol with nothing in the middle has a gap in its outline.",
+   "The four complete symbols, in order:"
+  ],
+  "it": "Think about which three rooms those objects are in, then cross out the riddles for those rooms.",
+  "who": [
+   "Take one clue at a time. Go through every possible pair of travelers and drop the pairs that don't fit. Then move on to the next clue.",
+   "You have enough clues. Only one pair fits them all.",
+   "You don't have enough clues yet. {n} pairs are still possible."
+  ],
+  "at": "It's in the {at}."
+ },
+ "rec": {
+  "clues": "Clues",
+  "opened": "Things you opened",
+  "wait": "Sealed boxes waiting for the Inspector",
+  "said": "What your teammates said",
+  "noClue": "No clues yet.",
+  "noOpen": "You haven't opened anything yet.",
+  "noWait": "No sealed boxes are waiting for the Inspector.",
+  "noSaid": "Your teammates haven't said anything yet.",
+  "call": "Call the Inspector",
+  "queued": "The Inspector will check it",
+  "me": "You",
+  "all": "Everyone"
+ },
+ "mate": {
+  "c": "Tell the Watcher the symbols",
+  "cT": "Tap a slot, then choose the outer shape and the mark in the middle. Fill all four slots, then tell the Watcher.",
+  "cGo": "Tell the Watcher",
+  "cWait": "The Watcher is pressing them…",
+  "cStop": "That code was wrong and the keypad is off for a moment. Tell them again shortly.",
+  "cNo1": "Once you find the first note, tell the Watcher its symbols here.",
+  "cNo1i": "The Translator and the Watcher will open the first lock on their own.",
+  "cNo3": "Once the safe is open, tell the Watcher the symbols for the third lock here.",
+  "cDone": "Both locks in the CCTV Room are open.",
+  "i": "Ask the Inspector to open the safe",
+  "iT": "Tap the four colors in the order the Inspector should press them.",
+  "iGo": "Press them in this order",
+  "iNo": "Once you find the second note, tell the Inspector the order here.",
+  "iStop": "That order was wrong and the safe is off for a moment. Tell them again shortly.",
+  "iDone": "The safe is open.",
+  "room": "Send the Inspector to scan a room",
+  "roomT": "Choose a room. When the Inspector gets there, you'll hear how many bars the detector shows. More bars means closer.",
+  "roomNo": "Opening the safe makes the detector stronger. After that, you can send the Inspector to scan rooms.",
+  "roomDone": "Everything has been found. No more scanning needed.",
+  "roomA3": "You have the metal plates. Open the third lock first, then look for the contraband.",
+  "busy": "The Inspector is {x}.",
+  "more": "The Inspector is {x}. Jobs after that: {n}.",
+  "job": {
+   "spot": "going to check the {x}",
+   "room": "going to scan the {x}",
+   "safe": "going to open the safe",
+   "man": "checking the travelers' suitcases"
+  },
+  "only": "Your teammates only do their own jobs. The Translator reads notes, the Watcher handles the screens and the keypad, and the Inspector uses the detector and opens the safe."
+ },
+ "end": {
+  "small": "Results",
+  "win": "You win! Both culprits are caught",
+  "miss": "Wrong person. The real culprits got away",
+  "time": "Time's up. The culprits flew away",
+  "used": "This game took {t}.",
+  "wrongMan": " You arrested the {x}.",
+  "bad": "The real culprits",
+  "and": "{a} and {b}",
+  "item": "The contraband had a {h} shadow and was hidden in the {at}",
+  "clue": "Clue {n}",
+  "notgot": "Missed",
+  "empty": "Empty finds",
+  "emptyNo": "Not a single one",
+  "wrong": "Wrong codes",
+  "wrongYes": "The keypad had to take a break",
+  "wrongNo": "Right first time, every time",
+  "hint": "Hints",
+  "hintYes": "The handbook helped out",
+  "hintNo": "You solved it all yourself",
+  "hits": "Team hits",
+  "hitsNo": "You were nice to your teammates",
+  "hitsWho": "{who} ×{n}",
+  "times": "×{n}",
+  "etc": "{x} and more",
+  "title": "Your title",
+  "map": "Back to map",
+  "again": "Play again",
+  "bully": [
+   "Heavy Hitter",
+   "Your teammates: use your words next time."
+  ],
+  "slow": [
+   "Slow and Steady Champion",
+   "Next time, read the handbook before you set off."
+  ],
+  "wrongman": [
+   "Wrong Person Specialist",
+   "Check the clues once more before you strike."
+  ],
+  "god": [
+   "Master Detective",
+   "No mistakes and no hints."
+  ],
+  "cool": [
+   "Cool-Headed Detective",
+   "Just a tiny slip or two."
+  ],
+  "mess": [
+   "Airport Ransacker",
+   "You turned the whole place upside down."
+  ],
+  "press": [
+   "Button Masher",
+   "The keypad is still smoking."
+  ],
+  "friend": [
+   "Handbook's Best Friend",
+   "Knowing when to ask is a skill too."
+  ]
+ },
+ "fmt": {
+  "at": "{x} in the {room}",
+  "sep": ", ",
+  "semi": "; ",
+  "pair": "{^a}: {b}",
+  "par": "{a} ({b})",
+  "min": "{m} min {s} s",
+  "min0": "{m} min",
+  "sec": "{s} s"
+ },
+ "ui": {
+  "title": "Level 1: Airport",
+  "intro": "Pick a role before you walk in. Tap a room name on the map to go straight there. Drag to turn the map.",
+  "solo": "Solo puzzle",
+  "soloT": "Pick a role, and the computer plays the other two. Find the contraband, then arrest both culprits.",
+  "free": "No time limit (normally 25 minutes)",
+  "drop": "Give up this game",
+  "resume": "Continue solo puzzle",
+  "kept": "Continue from where you left off",
+  "enter": "Walk in through the entrance",
+  "loading": "Loading… {n} MB",
+  "fail": "Couldn't load. Please refresh the page",
+  "map": "Map",
+  "pause": "Pause / leave",
+  "use": "Use",
+  "jump": "Jump",
+  "book": "Handbook",
+  "toMap": "Back to map",
+  "paused": "Paused",
+  "left": "You've left",
+  "saved": "Your game is saved, and you can close this tab. Open it again in the same browser to carry on.",
+  "failed": "This browser doesn't let pages save, so your game wasn't saved.",
+  "quitted": "Nothing was saved. You can close this tab.",
+  "at": "You're here: {x}.",
+  "airport": "Airport",
+  "go": "Keep playing",
+  "save": "Save and leave",
+  "quit": "Quit without saving",
+  "sens": "Look sensitivity",
+  "sndOn": "Sound: on",
+  "sndOff": "Sound: off",
+  "hit": "left-click",
+  "hitT": "press Use",
+  "press": "Press E to ",
+  "tap": "Press Use to ",
+  "need1": "DETECTOR",
+  "det": "Detector",
+  "det0": "No signal",
+  "detA": "Detector: {n} bars",
+  "cam": "{n}  {x}",
+  "camN": "Screen {n}",
+  "locked": "LOCKED",
+  "off": "Watcher only",
+  "rec": "Recording",
+  "recX": "Recording: {x}",
+  "start": "START",
+  "memo": "Clue: {x}",
+  "sheet1": "Translator",
+  "sheet2": "only"
+ },
+ "keysT": [
+  [
+   "Left circle",
+   "Walk. Push it to the edge to run"
+  ],
+  [
+   "Right side",
+   "Swipe to look around"
+  ],
+  [
+   "Use",
+   "Open things or use the keypad. With nothing nearby, swing your hand"
+  ],
+  [
+   "Top right",
+   "Handbook"
+  ]
+ ],
+ "keys": [
+  [
+   "W A S D",
+   "Walk. Hold Shift to run"
+  ],
+  [
+   "Space",
+   "Jump"
+  ],
+  [
+   "Mouse",
+   "Look around"
+  ],
+  [
+   "Left click",
+   "Open things. With nothing nearby, swing your hand"
+  ],
+  [
+   "E",
+   "Use the keypad and the safe"
+  ],
+  [
+   "Q",
+   "Handbook"
+  ],
+  [
+   "M",
+   "Map"
+  ]
+ ],
+ "riddle": {
+  "入口": [
+   "Everyone begins with me, yet nobody comes to see me.",
+   "Push my doors and you're out on the street."
+  ],
+  "入境大廳": [
+   "People line up here beside a giant box that nobody can carry.",
+   "The info desk and the customs desk are both here."
+  ],
+  "行李提領區": [
+   "Round and round they go until their owners show up.",
+   "If you've lost something, you can ask here too."
+  ],
+  "行李分揀場": [
+   "No passengers allowed. Suitcases travel by themselves while a little yellow truck takes a nap.",
+   "Suitcases pass through here before they start going round in circles."
+  ],
+  "候機區": [
+   "People sit around until it's time to go. Outside the window, a giant bird is resting too.",
+   "Thirsty? There's a vending machine. Bored? There are magazines."
+  ],
+  "安檢區": [
+   "You walk through a doorway that searches you. Your suitcase crawls through a hole that sees right through it.",
+   "Empty your pockets first."
+  ],
+  "翻譯室": [
+   "Travel the world with no passport. Every book on the wall speaks a different language.",
+   "There's a planet here that you can spin."
+  ],
+  "免稅店": [
+   "Things cost less here because one kind of payment is left out.",
+   "People buy gifts here before they fly."
+  ],
+  "咖啡廳": [
+   "The floor is a chessboard, but nobody plays. They just want to stay awake.",
+   "Sit at a round table and have a cup before you go."
+  ],
+  "違禁品倉庫": [
+   "Everything that got caught lives here, and the iron box at the back refuses to open its mouth.",
+   "Things come in, but their owners can't take them home."
+  ]
+ },
+ "thing": {
+  "垃圾桶": "Everyone gives me what they don't want, and I never complain.",
+  "綠色盆栽": "I drink water, but I can't walk.",
+  "貨架": "I have many levels, and boxes stand on every one.",
+  "書架": "The things I carry only talk when you open them.",
+  "黃色行李": "I travel with people, and I'm the color of a banana.",
+  "藍色行李": "I travel with people, and I'm the color of the deep sea.",
+  "紫色行李": "I travel with people, and I'm the color of grapes.",
+  "橘色行李": "I travel with people, and I'm the color of a carrot.",
+  "藍綠色行李": "I travel with people, and my color is halfway between blue and green."
+ },
+ "name": {
+  "入口": "Entrance",
+  "入境大廳": "Arrivals Hall",
+  "行李提領區": "Baggage Claim",
+  "行李分揀場": "Baggage Sorting Area",
+  "候機區": "Waiting Area",
+  "安檢區": "Security Checkpoint",
+  "翻譯室": "Translation Office",
+  "免稅店": "Duty-Free Shop",
+  "咖啡廳": "Café",
+  "違禁品倉庫": "Contraband Storage",
+  "監控室": "CCTV Room",
+  "大廳": "Arrivals Hall",
+  "候機區・監控室": "Waiting Area · CCTV Room",
+  "監控室在樓上，請走候機區樓梯": "CCTV Room upstairs. Use the Waiting Area stairs",
+  "服務台": "Info Desk",
+  "海關櫃台": "Customs Desk",
+  "違禁品": "Contraband",
+  "失物招領": "Lost & Found",
+  "把符號畫在這裡": "Draw symbols here",
+  "出口": "Exit",
+  "轉盤旁": "By the carousel",
+  "錄影": "Recording",
+  "等候線": "Waiting line",
+  "輸送帶": "Conveyor belt",
+  "南轉盤": "South carousel",
+  "候機座位": "Waiting seats",
+  "保險櫃": "Safe",
+  "商品架": "display shelf",
+  "圓桌": "round table",
+  "地球儀": "globe",
+  "垃圾桶": "trash can",
+  "橘色垃圾桶": "orange trash can",
+  "紅色垃圾桶": "red trash can",
+  "藍色垃圾桶": "blue trash can",
+  "巨大行李箱": "giant suitcase",
+  "大廳中央的巨大行李箱": "giant suitcase in the middle of the hall",
+  "失物招領櫃台": "Lost & Found counter",
+  "書架": "bookshelf",
+  "木箱": "wooden crate",
+  "紅色販賣機": "red vending machine",
+  "藍色販賣機": "blue vending machine",
+  "綠色沙發": "green sofa",
+  "綠色盆栽": "green potted plant",
+  "行李推車": "luggage cart",
+  "貨架": "storage rack",
+  "雜誌架": "magazine rack",
+  "抵達": "Arrivals",
+  "班機": "Flight",
+  "從哪裡來": "From",
+  "轉盤": "Belt",
+  "狀態": "Status",
+  "香港": "Hong Kong",
+  "東京": "Tokyo",
+  "曼谷": "Bangkok",
+  "行李已到": "Bags out",
+  "等待檢查": "Waiting",
+  "黃色": "yellow",
+  "黃色行李": "yellow suitcase",
+  "轉盤上的黃色行李": "yellow suitcase on the carousel",
+  "輸送帶上的黃色行李": "yellow suitcase on the conveyor belt",
+  "推車上的黃色行李": "yellow suitcase on the cart",
+  "桌上的黃色行李": "yellow suitcase on the table",
+  "旅客的黃色行李": "traveler's yellow suitcase",
+  "黃色行李的旅客": "traveler with the yellow suitcase",
+  "藍色": "blue",
+  "藍色行李": "blue suitcase",
+  "轉盤上的藍色行李": "blue suitcase on the carousel",
+  "輸送帶上的藍色行李": "blue suitcase on the conveyor belt",
+  "推車上的藍色行李": "blue suitcase on the cart",
+  "桌上的藍色行李": "blue suitcase on the table",
+  "旅客的藍色行李": "traveler's blue suitcase",
+  "藍色行李的旅客": "traveler with the blue suitcase",
+  "綠色": "green",
+  "綠色行李": "green suitcase",
+  "轉盤上的綠色行李": "green suitcase on the carousel",
+  "輸送帶上的綠色行李": "green suitcase on the conveyor belt",
+  "推車上的綠色行李": "green suitcase on the cart",
+  "桌上的綠色行李": "green suitcase on the table",
+  "旅客的綠色行李": "traveler's green suitcase",
+  "綠色行李的旅客": "traveler with the green suitcase",
+  "紫色": "purple",
+  "紫色行李": "purple suitcase",
+  "轉盤上的紫色行李": "purple suitcase on the carousel",
+  "輸送帶上的紫色行李": "purple suitcase on the conveyor belt",
+  "推車上的紫色行李": "purple suitcase on the cart",
+  "桌上的紫色行李": "purple suitcase on the table",
+  "旅客的紫色行李": "traveler's purple suitcase",
+  "紫色行李的旅客": "traveler with the purple suitcase",
+  "橘色": "orange",
+  "橘色行李": "orange suitcase",
+  "轉盤上的橘色行李": "orange suitcase on the carousel",
+  "輸送帶上的橘色行李": "orange suitcase on the conveyor belt",
+  "推車上的橘色行李": "orange suitcase on the cart",
+  "桌上的橘色行李": "orange suitcase on the table",
+  "旅客的橘色行李": "traveler's orange suitcase",
+  "橘色行李的旅客": "traveler with the orange suitcase",
+  "藍綠色": "teal",
+  "藍綠色行李": "teal suitcase",
+  "轉盤上的藍綠色行李": "teal suitcase on the carousel",
+  "輸送帶上的藍綠色行李": "teal suitcase on the conveyor belt",
+  "推車上的藍綠色行李": "teal suitcase on the cart",
+  "桌上的藍綠色行李": "teal suitcase on the table",
+  "旅客的藍綠色行李": "traveler's teal suitcase",
+  "藍綠色行李的旅客": "traveler with the teal suitcase",
+  "紅色": "red",
+  "紅色行李": "red suitcase",
+  "轉盤上的紅色行李": "red suitcase on the carousel",
+  "輸送帶上的紅色行李": "red suitcase on the conveyor belt",
+  "推車上的紅色行李": "red suitcase on the cart",
+  "桌上的紅色行李": "red suitcase on the table",
+  "旅客的紅色行李": "traveler's red suitcase",
+  "紅色行李的旅客": "traveler with the red suitcase",
+  "粉紅色": "pink",
+  "粉紅色行李": "pink suitcase",
+  "轉盤上的粉紅色行李": "pink suitcase on the carousel",
+  "輸送帶上的粉紅色行李": "pink suitcase on the conveyor belt",
+  "推車上的粉紅色行李": "pink suitcase on the cart",
+  "桌上的粉紅色行李": "pink suitcase on the table",
+  "旅客的粉紅色行李": "traveler's pink suitcase",
+  "粉紅色行李的旅客": "traveler with the pink suitcase"
+ }
+}
