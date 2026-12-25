@@ -296,7 +296,9 @@ try { sens = +localStorage.getItem(SAVE + '.sens') || 1; } catch {} $('sens').va
 
 /* ---------- 輸入 ---------- */
 document.addEventListener('pointerlockerror', () => dragLook = true); document.addEventListener('pointerlockchange', () => { if(locked()){ lockAt = performance.now(); dragLook = false; if(menu || SL && SL.pop || mode === 'map') document.exitPointerLock(); } else if(mode === 'walk' && !menu && !dragLook && !(SL && SL.pop)) pause(true); });
-addEventListener('blur', () => { if(mode === 'walk' && !menu) pause(true); });
+// iPhone、iPad 的瀏覽器在 iframe 裡一碰螢幕就會亂送 blur，所以手機平板不看 blur，只看有沒有真的離開這一頁
+const apple = /^iP|^Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1;
+addEventListener('blur', () => { if(!coarse && !apple && mode === 'walk' && !menu) pause(true); }); document.addEventListener('visibilitychange', () => { if(document.hidden && (coarse || apple) && mode === 'walk' && !menu) pause(true); });
 addEventListener('keydown', e => { if(e.ctrlKey || e.metaKey || e.altKey) return; if(mode === 'map' || menu){ if(menu && !left && e.code === 'KeyM') toMap(); else if(mode === 'map' && !e.repeat && e.target.tagName !== 'INPUT' && /^Arrow(Left|Right)$/.test(e.code)) choose(Math.max(0, Math.min(7, picked + (e.code === 'ArrowRight' ? 1 : -1)))); return; } if(SL && SL.on() && !e.repeat && SL.key(e)){ e.preventDefault(); return; } if(/^(Key[WASDMT]|Arrow|Shift|Space)/.test(e.code)) e.preventDefault(); if(e.repeat) return; keys[e.code] = true; if(e.code === 'Space') me.want = .12; if(e.code === 'KeyT') setTunnel(!tunnel); if(e.code === 'KeyM') toMap(); if(e.code === 'Escape') pause(true); }); addEventListener('keyup', e => keys[e.code] = false);
 const look = (dx, dy, k) => { me.yaw -= dx*k*sens; me.pitch = Math.max(-1.45, Math.min(1.45, me.pitch - dy*k*sens)); }, big = n => Math.max(-250, Math.min(250, n));
 addEventListener('mousemove', e => { if(mode === 'walk' && !menu && !(SL && SL.pop) && !coarse && performance.now() - lockAt > (Math.abs(e.movementX) + Math.abs(e.movementY) > 120 ? 1000 : 120) && (locked() || dragLook && e.buttons)) look(big(e.movementX), big(e.movementY), .0022); });
