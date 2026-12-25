@@ -1,0 +1,702 @@
+{
+"ui_tap": {
+"kind": "ui",
+"len": 0.1374,
+"pack": "ui"
+},
+"ui_open": {
+"kind": "ui",
+"len": 0.3964,
+"pack": "ui"
+},
+"ui_page": {
+"kind": "ui",
+"len": 0.2812,
+"pack": "ui"
+},
+"ui_close": {
+"kind": "ui",
+"len": 0.2647,
+"pack": "ui"
+},
+"ui_note": {
+"kind": "ui",
+"len": 0.5314,
+"pack": "ui"
+},
+"ui_item": {
+"kind": "ui",
+"len": 0.7115,
+"pack": "ui"
+},
+"ui_wrong": {
+"kind": "ui",
+"len": 0.4697,
+"pack": "ui"
+},
+"ui_ready": {
+"kind": "ui",
+"len": 0.49,
+"pack": "ui"
+},
+"ui_hint": {
+"kind": "ui",
+"len": 1.5198,
+"pack": "ui"
+},
+"ui_minute": {
+"kind": "ui",
+"len": 1.7294,
+"pack": "ui"
+},
+"ui_tick": {
+"kind": "ui",
+"len": 0.1077,
+"pack": "ui"
+},
+"ui_timeup": {
+"kind": "sting",
+"len": 1.9544,
+"pack": "ui"
+},
+"step_tile_t1": {
+"kind": "step",
+"len": 0.5,
+"pack": "step"
+},
+"step_tile_t2": {
+"kind": "step",
+"len": 0.4994,
+"pack": "step"
+},
+"step_tile_t3": {
+"kind": "step",
+"len": 0.5,
+"pack": "step"
+},
+"step_tile_t4": {
+"kind": "step",
+"len": 0.5,
+"pack": "step"
+},
+"step_tile_i1": {
+"kind": "step",
+"len": 0.5,
+"pack": "step"
+},
+"step_tile_i2": {
+"kind": "step",
+"len": 0.5,
+"pack": "step"
+},
+"step_tile_i3": {
+"kind": "step",
+"len": 0.5,
+"pack": "step"
+},
+"step_tile_i4": {
+"kind": "step",
+"len": 0.5,
+"pack": "step"
+},
+"step_tile_c1": {
+"kind": "step",
+"len": 0.4994,
+"pack": "step"
+},
+"step_tile_c2": {
+"kind": "step",
+"len": 0.4995,
+"pack": "step"
+},
+"step_tile_c3": {
+"kind": "step",
+"len": 0.5,
+"pack": "step"
+},
+"step_tile_c4": {
+"kind": "step",
+"len": 0.5,
+"pack": "step"
+},
+"step_stone_t1": {
+"kind": "step",
+"len": 0.246,
+"pack": "step"
+},
+"step_stone_t2": {
+"kind": "step",
+"len": 0.2255,
+"pack": "step"
+},
+"step_stone_t3": {
+"kind": "step",
+"len": 0.2276,
+"pack": "step"
+},
+"step_stone_t4": {
+"kind": "step",
+"len": 0.2261,
+"pack": "step"
+},
+"step_stone_i1": {
+"kind": "step",
+"len": 0.2598,
+"pack": "step"
+},
+"step_stone_i2": {
+"kind": "step",
+"len": 0.2646,
+"pack": "step"
+},
+"step_stone_i3": {
+"kind": "step",
+"len": 0.2853,
+"pack": "step"
+},
+"step_stone_i4": {
+"kind": "step",
+"len": 0.2695,
+"pack": "step"
+},
+"step_stone_c1": {
+"kind": "step",
+"len": 0.253,
+"pack": "step"
+},
+"step_stone_c2": {
+"kind": "step",
+"len": 0.2351,
+"pack": "step"
+},
+"step_stone_c3": {
+"kind": "step",
+"len": 0.2353,
+"pack": "step"
+},
+"step_stone_c4": {
+"kind": "step",
+"len": 0.2726,
+"pack": "step"
+},
+"step_iron_t1": {
+"kind": "step",
+"len": 0.4198,
+"pack": "step"
+},
+"step_iron_t2": {
+"kind": "step",
+"len": 0.4326,
+"pack": "step"
+},
+"step_iron_t3": {
+"kind": "step",
+"len": 0.419,
+"pack": "step"
+},
+"step_iron_t4": {
+"kind": "step",
+"len": 0.4199,
+"pack": "step"
+},
+"step_iron_i1": {
+"kind": "step",
+"len": 0.4297,
+"pack": "step"
+},
+"step_iron_i2": {
+"kind": "step",
+"len": 0.4194,
+"pack": "step"
+},
+"step_iron_i3": {
+"kind": "step",
+"len": 0.4338,
+"pack": "step"
+},
+"step_iron_i4": {
+"kind": "step",
+"len": 0.4381,
+"pack": "step"
+},
+"step_iron_c1": {
+"kind": "step",
+"len": 0.42,
+"pack": "step"
+},
+"step_iron_c2": {
+"kind": "step",
+"len": 0.4187,
+"pack": "step"
+},
+"step_iron_c3": {
+"kind": "step",
+"len": 0.4198,
+"pack": "step"
+},
+"step_iron_c4": {
+"kind": "step",
+"len": 0.4175,
+"pack": "step"
+},
+"step_wood_t1": {
+"kind": "step",
+"len": 0.2701,
+"pack": "step"
+},
+"step_wood_t2": {
+"kind": "step",
+"len": 0.257,
+"pack": "step"
+},
+"step_wood_t3": {
+"kind": "step",
+"len": 0.2556,
+"pack": "step"
+},
+"step_wood_t4": {
+"kind": "step",
+"len": 0.2432,
+"pack": "step"
+},
+"step_wood_i1": {
+"kind": "step",
+"len": 0.2876,
+"pack": "step"
+},
+"step_wood_i2": {
+"kind": "step",
+"len": 0.2849,
+"pack": "step"
+},
+"step_wood_i3": {
+"kind": "step",
+"len": 0.2811,
+"pack": "step"
+},
+"step_wood_i4": {
+"kind": "step",
+"len": 0.2919,
+"pack": "step"
+},
+"step_wood_c1": {
+"kind": "step",
+"len": 0.2618,
+"pack": "step"
+},
+"step_wood_c2": {
+"kind": "step",
+"len": 0.2324,
+"pack": "step"
+},
+"step_wood_c3": {
+"kind": "step",
+"len": 0.2572,
+"pack": "step"
+},
+"step_wood_c4": {
+"kind": "step",
+"len": 0.2429,
+"pack": "step"
+},
+"step_rug_t1": {
+"kind": "step",
+"len": 0.271,
+"pack": "step"
+},
+"step_rug_t2": {
+"kind": "step",
+"len": 0.2723,
+"pack": "step"
+},
+"step_rug_t3": {
+"kind": "step",
+"len": 0.2714,
+"pack": "step"
+},
+"step_rug_t4": {
+"kind": "step",
+"len": 0.2522,
+"pack": "step"
+},
+"step_rug_i1": {
+"kind": "step",
+"len": 0.284,
+"pack": "step"
+},
+"step_rug_i2": {
+"kind": "step",
+"len": 0.3175,
+"pack": "step"
+},
+"step_rug_i3": {
+"kind": "step",
+"len": 0.2753,
+"pack": "step"
+},
+"step_rug_i4": {
+"kind": "step",
+"len": 0.2749,
+"pack": "step"
+},
+"step_rug_c1": {
+"kind": "step",
+"len": 0.2745,
+"pack": "step"
+},
+"step_rug_c2": {
+"kind": "step",
+"len": 0.2695,
+"pack": "step"
+},
+"step_rug_c3": {
+"kind": "step",
+"len": 0.2759,
+"pack": "step"
+},
+"step_rug_c4": {
+"kind": "step",
+"len": 0.2649,
+"pack": "step"
+},
+"air_clue": {
+"kind": "sting",
+"len": 2.2731,
+"pack": "air"
+},
+"air_solve": {
+"kind": "sting",
+"len": 2.5181,
+"pack": "air"
+},
+"air_win": {
+"kind": "sting",
+"len": 4.0415,
+"pack": "air"
+},
+"air_lose": {
+"kind": "sting",
+"len": 4.3312,
+"pack": "air"
+},
+"air_amb": {
+"kind": "amb",
+"len": 28.0,
+"loop": 0.15,
+"pack": "air"
+},
+"air_chime": {
+"kind": "fx",
+"len": 3.3162,
+"pack": "air"
+},
+"air_zip": {
+"kind": "fx",
+"len": 1.1576,
+"pack": "air"
+},
+"air_key": {
+"kind": "fx",
+"len": 0.2346,
+"pack": "air"
+},
+"air_screen": {
+"kind": "fx",
+"len": 0.7387,
+"pack": "air"
+},
+"air_belt": {
+"kind": "fx",
+"len": 6.0,
+"loop": 0.15,
+"pack": "air"
+},
+"air_det1": {
+"kind": "ui",
+"len": 0.1319,
+"pack": "air"
+},
+"air_det2": {
+"kind": "ui",
+"len": 0.1318,
+"pack": "air"
+},
+"air_det3": {
+"kind": "ui",
+"len": 0.1321,
+"pack": "air"
+},
+"air_det4": {
+"kind": "ui",
+"len": 0.1319,
+"pack": "air"
+},
+"air_det5": {
+"kind": "ui",
+"len": 0.1318,
+"pack": "air"
+},
+"air_plate": {
+"kind": "fx",
+"len": 0.6198,
+"pack": "air"
+},
+"scan": {
+"kind": "fx",
+"len": 1.6151,
+"pack": "ui"
+},
+"music_air": {
+"kind": "music",
+"len": 31.3043,
+"loop": 0.15,
+"pack": "air"
+},
+"dock_clue": {
+"kind": "sting",
+"len": 1.8039,
+"pack": "dock"
+},
+"dock_solve": {
+"kind": "sting",
+"len": 2.0965,
+"pack": "dock"
+},
+"dock_win": {
+"kind": "sting",
+"len": 3.7372,
+"pack": "dock"
+},
+"dock_lose": {
+"kind": "sting",
+"len": 3.8804,
+"pack": "dock"
+},
+"dock_amb": {
+"kind": "amb",
+"len": 32.0,
+"loop": 0.15,
+"pack": "dock"
+},
+"dock_horn": {
+"kind": "fx",
+"len": 4.1208,
+"pack": "dock"
+},
+"dock_flag": {
+"kind": "fx",
+"len": 0.2447,
+"pack": "dock"
+},
+"dock_crane": {
+"kind": "fx",
+"len": 4.0,
+"loop": 0.15,
+"pack": "dock"
+},
+"dock_unlock": {
+"kind": "fx",
+"len": 1.3031,
+"pack": "dock"
+},
+"dock_scale": {
+"kind": "fx",
+"len": 1.788,
+"pack": "dock"
+},
+"train_clue": {
+"kind": "sting",
+"len": 1.3786,
+"pack": "train"
+},
+"train_solve": {
+"kind": "sting",
+"len": 1.7315,
+"pack": "train"
+},
+"train_win": {
+"kind": "sting",
+"len": 3.5807,
+"pack": "train"
+},
+"train_lose": {
+"kind": "sting",
+"len": 3.5591,
+"pack": "train"
+},
+"train_amb": {
+"kind": "amb",
+"len": 25.6,
+"loop": 0.15,
+"pack": "train"
+},
+"train_tunnel": {
+"kind": "amb",
+"len": 12.8,
+"loop": 0.15,
+"pack": "train"
+},
+"train_tunnel_in": {
+"kind": "fx",
+"len": 3.2391,
+"pack": "train"
+},
+"train_whistle": {
+"kind": "fx",
+"len": 3.0597,
+"pack": "train"
+},
+"train_wire": {
+"kind": "fx",
+"len": 0.2559,
+"pack": "train"
+},
+"train_off": {
+"kind": "fx",
+"len": 1.1794,
+"pack": "train"
+},
+"train_on": {
+"kind": "fx",
+"len": 1.1322,
+"pack": "train"
+},
+"train_short": {
+"kind": "fx",
+"len": 0.7579,
+"pack": "train"
+},
+"train_lamp": {
+"kind": "fx",
+"len": 0.4951,
+"pack": "train"
+},
+"train_door": {
+"kind": "fx",
+"len": 1.0944,
+"pack": "train"
+},
+"train_telegraph": {
+"kind": "fx",
+"len": 2.3887,
+"pack": "train"
+},
+"train_ticket": {
+"kind": "fx",
+"len": 0.2926,
+"pack": "train"
+},
+"mp_radio_on": {
+"kind": "ui",
+"len": 0.3,
+"pack": "multi"
+},
+"mp_radio_off": {
+"kind": "ui",
+"len": 0.2999,
+"pack": "multi"
+},
+"mp_join": {
+"kind": "ui",
+"len": 0.749,
+"pack": "multi"
+},
+"mp_leave": {
+"kind": "ui",
+"len": 0.7325,
+"pack": "multi"
+},
+"mp_identity": {
+"kind": "sting",
+"len": 2.5376,
+"pack": "multi"
+},
+"mp_vote": {
+"kind": "sting",
+"len": 1.9194,
+"pack": "multi"
+},
+"mp_traitor": {
+"kind": "sting",
+"len": 3.6247,
+"pack": "multi"
+},
+"mp_blame": {
+"kind": "sting",
+"len": 4.2378,
+"pack": "multi"
+},
+"music_lobby": {
+"kind": "music",
+"len": 35.5556,
+"loop": 0.15,
+"pack": "multi"
+},
+"music_dock": {
+"kind": "music",
+"len": 37.8947,
+"loop": 0.15,
+"pack": "dock"
+},
+"music_train": {
+"kind": "music",
+"len": 25.6,
+"loop": 0.15,
+"pack": "train"
+},
+"air_safe": {
+"kind": "fx",
+"len": 1.9311,
+"pack": "air"
+},
+"train_safe": {
+"kind": "fx",
+"len": 2.1964,
+"pack": "train"
+},
+"dock_lift": {
+"kind": "fx",
+"len": 3.387,
+"pack": "dock"
+},
+"dock_drop": {
+"kind": "fx",
+"len": 2.4649,
+"pack": "dock"
+},
+"dock_door": {
+"kind": "fx",
+"len": 2.4173,
+"pack": "dock"
+},
+"role_t": {
+"kind": "fx",
+"len": 2.0576,
+"pack": "multi"
+},
+"role_i": {
+"kind": "fx",
+"len": 1.3534,
+"pack": "multi"
+},
+"role_c": {
+"kind": "fx",
+"len": 0.5684,
+"pack": "multi"
+},
+"act_swing": {
+"kind": "ui",
+"len": 0.2535,
+"pack": "ui"
+},
+"act_hit": {
+"kind": "fx",
+"len": 0.7187,
+"pack": "ui"
+},
+"act_catch": {
+"kind": "fx",
+"len": 2.0681,
+"pack": "ui"
+}
+}

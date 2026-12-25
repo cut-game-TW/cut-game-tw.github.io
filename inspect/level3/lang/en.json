@@ -1,0 +1,808 @@
+{
+ "cover": {
+  "title": "Handbook",
+  "level": "Level 3",
+  "place": "International Night Train",
+  "prev": "Previous page",
+  "next": "Next page",
+  "more": "Scroll down"
+ },
+ "book": {
+  "tab": "Tasks",
+  "start": "In this level you control all three characters and can switch between them at any time. Good luck!",
+  "begin": "START",
+  "now": "What to do now",
+  "go": "Go to {p}",
+  "left": "{n} more to go after this",
+  "last": "This is the last step",
+  "win": "How to win",
+  "roles": "The three characters",
+  "rules": "Rules",
+  "shut": "Close handbook",
+  "find": "How to find the culprits"
+ },
+ "win": [
+  "Find the contraband",
+  "Use the five clues to work out which two of the five travelers are the culprits",
+  "Walk up to the culprits and arrest them. Catch both and you win"
+ ],
+ "rules": {
+  "role": "You can switch between the three characters at any time. Whoever you switch to, you can only use that person's skill.",
+  "open": "Every character can open the luggage, cabinets and bags on the train. Some hold a sealed box marked \"Detector needed\". Only the Inspector can see inside those, and most of them hold junk.",
+  "time": "You have {min} minutes. When time runs out, the train arrives, the culprits get off and you lose.",
+  "free": "There's no time limit this game, so take your time.",
+  "once": "Hit a traveler before you find the contraband and you only startle them. After that, hitting a traveler is an arrest. Arrest one wrong person and you lose.",
+  "wait": "If something turns out to be empty, that character waits {empty} seconds before opening the next one. Travelers' suitcases have no wait.",
+  "wrong": "After a wrong circuit, the wrong bag above a seat or a wrong code, all three characters wait {sec} seconds.",
+  "clock": "The clock keeps running while you read the handbook. It only stops when you pause.",
+  "stay": "Characters you aren't controlling stay where they are and do nothing on their own.",
+  "hit": "You can hit your teammates. They stumble back a few steps but don't get hurt.",
+  "auto": "Every clue you find and everything you open is saved on the Notes page. Only the signs in the tunnel are up to you to write down.",
+  "hint": "Stuck? Open the Hints page. There are two hints for each step.",
+  "key": "Press 1, 2 or 3 to switch characters. Left-click to open things. With nothing nearby, you just swing your hand. Press E to use devices and Q for the handbook.",
+  "touch": "Tap a name at the top left to switch characters. Press Use to open things or use devices. With nothing nearby, you just swing your hand. Press Handbook to read it."
+ },
+ "tasks": {
+  "w0off": "Fix the circuit panel in the Work Car. First, send the Watcher to the CCTV Room to turn the power off",
+  "w0wire": "Fix the circuit panel in the Work Car. The Translator reads the circuit manual in the Translation Room, and the Inspector connects the wires",
+  "w0on": "All four wires are connected. Have the Watcher turn the power on in the CCTV Room",
+  "tickets": "Have the Inspector collect the tickets in the Seat Car ({n}/8)",
+  "stops": "Have the Translator read the station list in the Translation Room so you can read the stations on the tickets",
+  "cable": "Have the Watcher read the telegram in the CCTV Room to learn how late the train is at each station tonight",
+  "fakes": "Compare the times on the tickets and find the two fakes. Then open the bags above those two seats",
+  "fuse": "Have the Inspector put the fuse in the circuit panel in the Seat Car",
+  "lamps": "The lamps in the Seat Car have no color. Have the Watcher press the test buttons in the CCTV Room while the Inspector stands at the panel to see the colors",
+  "w1off": "Next is the circuit panel in the Seat Car. First, send the Watcher to the CCTV Room to turn the power off",
+  "w1wire": "Next is the circuit panel in the Seat Car. The Translator reads the circuit manual in the Translation Room, and the Inspector connects the wires",
+  "w1on": "All four wires are connected. Have the Watcher turn the power on in the CCTV Room",
+  "marks": "The train goes completely dark in the tunnel, and glowing signs appear on the walls of four cars. Find them and copy them into your handbook",
+  "code": "Have the Translator read the sign book in the Translation Room and turn the four signs into numbers",
+  "safe": "Have the Inspector open the safe in the Luggage Car with the four numbers",
+  "bags": "Open the five travelers' suitcases to see their destinations and stickers ({n}/5)",
+  "shade": "Have the Watcher look at screen 9 in the CCTV Room to see the shadows in the five suitcases",
+  "who": "Use the clues to work out the two culprits, then walk up and arrest them",
+  "slip": "Switch to the Translator and open the Tickets page to read the claim slip",
+  "search": "The fuse is on the {side} side of the {car}. Open things there. When you see a sealed box, have the Inspector check it. One of them holds the fuse",
+  "catch0": "Use the five clues to work out the two culprits, then walk up and arrest them",
+  "catch1": "One culprit caught. One more to go"
+ },
+ "role": {
+  "t": {
+   "name": "Translator",
+   "skill": "Can read foreign text in books and on the claim slip",
+   "do": "foreign text"
+  },
+  "i": {
+   "name": "Inspector",
+   "skill": "Sees inside sealed boxes with the detector, connects wires, collects tickets and opens the safe",
+   "do": "sealed boxes, wires, tickets and the safe"
+  },
+  "c": {
+   "name": "Watcher",
+   "skill": "Watches the cameras, reads telegrams and runs the power switches",
+   "do": "cameras, telegrams and the power switches"
+  },
+  "only": "only the {name} can do this",
+  "now": "You are now the {name}: {do}"
+ },
+ "find": {
+  "look": "There are five travelers to check on the train, and two of them are the culprits. Open the suitcases next to them to see their destinations and stickers. You can look any time, with no waiting.",
+  "shade": "To see the shadows inside the suitcases, find the contraband first. Then have the Watcher look at screen 9 in the CCTV Room.",
+  "clues": "There are five culprit clues, all listed on the Suspects page. Compare them with the five travelers. Once you have all five, you can be sure which two did it.",
+  "catch": "Once you find the contraband, walk up to a culprit and {hit} to arrest them. Any of the three characters can do it.",
+  "aim": "Check the words on screen before you act. If it says \"arrest\", {hit} and you arrest that person. If it says \"look\", you only look in the suitcase."
+ },
+ "gen": {
+  "attr": [
+   "Destination",
+   "Sticker",
+   "Shadow"
+  ],
+  "val": [
+   [
+    "Stonegate",
+    "Snowfield",
+    "Star City"
+   ],
+   [
+    "star",
+    "heart",
+    "lightning"
+   ],
+   [
+    "round",
+    "long",
+    "bottle-shaped"
+   ]
+  ],
+  "clue": [
+   {
+    "some": "At least one culprit is going to {v}",
+    "none": "Neither culprit is going to {v}",
+    "same": "Both culprits are going to the same station",
+    "diff": "The two culprits are going to different stations"
+   },
+   {
+    "some": "At least one culprit's suitcase has a {v} sticker",
+    "none": "Neither culprit's suitcase has a {v} sticker",
+    "same": "Both culprits have the same sticker",
+    "diff": "The two culprits have different stickers"
+   },
+   {
+    "some": "At least one culprit's suitcase has a {v} shadow inside",
+    "none": "Neither culprit's suitcase has a {v} shadow inside",
+    "same": "Both culprits have the same shadow",
+    "diff": "The two culprits have different shadows"
+   }
+  ],
+  "from": [
+   "Handbook, page one",
+   "Circuit panel in the Work Car",
+   "Bag above a fake ticket's seat",
+   "Circuit panel in the Seat Car",
+   "The contraband in the safe"
+  ],
+  "wire": [
+   "red",
+   "yellow",
+   "blue",
+   "green"
+  ],
+  "rule": {
+   "not": "The {a} wire can't go to the {b} lamp",
+   "end": "The {a} wire goes to the lamp at the far left or far right",
+   "mid": "The {a} wire goes to one of the two lamps in the middle",
+   "left": "The {a} wire's lamp is somewhere to the left of the {b} wire's lamp",
+   "next": "The {a} wire's lamp is right next to the {b} wire's lamp",
+   "apart": "The {a} wire's lamp is not next to the {b} wire's lamp",
+   "same": "No wire goes to a lamp of its own color"
+  },
+  "stops": [
+   "Mistport",
+   "Pine Ridge",
+   "White River Border"
+  ],
+  "side": [
+   "left",
+   "right"
+  ],
+  "foreign": [
+   "Туманск",
+   "Сосновка",
+   "Белая река"
+  ]
+ },
+ "cars": [
+  "Lounge Car",
+  "Work Car",
+  "Seat Car",
+  "Dining Car",
+  "Sleeper Car",
+  "Mail Car",
+  "Luggage Car",
+  "Front Car"
+ ],
+ "carInfo": [
+  "The back of the train, where you start. It has big windows and a skylight, and two travelers are sitting on the sofas.",
+  "The Watcher's CCTV Room and the Translator's Translation Room are here. Farther ahead are the conductor's desk and the timetable.",
+  "Four travelers sit in seats that face each other. There's a ticket holder by the window at every seat, and luggage overhead and at the back.",
+  "Dining tables, a bar and a kitchen. Two travelers are having a meal.",
+  "The aisle runs along the left. On the right are four cabins with open doors. One traveler is sitting on a bed.",
+  "Letter racks, a sorting desk, mailbags and parcels. A great place to hide something.",
+  "The shelves form an S shape. Behind them are the Inspector's checking table and the safe.",
+  "The car at the very front. It has a service desk, a red contraband bin and the driver's cab."
+ ],
+ "rooms": [
+  "CCTV Room",
+  "Translation Room",
+  "Driver's Cab"
+ ],
+ "cams": [
+  "Lounge Car",
+  "Seat Car",
+  "Dining table",
+  "Bar",
+  "Sleeper aisle",
+  "Cabin",
+  "Mail belt",
+  "Luggage rack",
+  "Contraband bin"
+ ],
+ "who": [
+  "traveler with glasses",
+  "traveler with a scarf",
+  "traveler in pink",
+  "traveler in yellow",
+  "traveler in cabin 2"
+ ],
+ "spot": {
+  "c0sl": "green sofa at the back left",
+  "c0sr": "green sofa at the back right",
+  "c0al": "teal sofa on the left, nearer the back",
+  "c0bl": "teal sofa on the left, nearer the front",
+  "c0br": "teal sofa on the right, nearer the back",
+  "c0ar": "teal sofa on the right, nearer the front",
+  "c0mag": "magazine rack",
+  "c0by": "yellow suitcase",
+  "c0bp": "pink suitcase",
+  "c0pot": "potted plant",
+  "c0vr": "red vending machine",
+  "c0vb": "blue vending machine",
+  "c0cart": "luggage cart",
+  "c0bin": "trash can",
+  "c1lk": "cabinet in the CCTV Room",
+  "c1bin": "trash can in the CCTV Room",
+  "c1pot": "plant in the Translation Room",
+  "c1book": "bookcase in the Translation Room",
+  "c1globe": "globe",
+  "c1l1": "locker nearer the back",
+  "c1l2": "locker nearer the front",
+  "c1b1": "bench nearer the back",
+  "c1b2": "bench nearer the front",
+  "c1p2": "plant in the corner",
+  "c2bt": "teal suitcase by the aisle",
+  "c2bo": "orange suitcase by the aisle",
+  "c2r1": "red bag on the lower rack",
+  "c2r2": "yellow bag on the lower rack",
+  "c2r3": "purple bag on the lower rack",
+  "c2r4": "teal bag on the lower rack",
+  "c2r5": "blue bag on the upper rack",
+  "c2r6": "orange bag on the upper rack",
+  "c2r7": "pink bag on the upper rack",
+  "c3cof": "coffee machine",
+  "c3cake": "cake display",
+  "c3ice": "fridge",
+  "c3p1": "plant on the left",
+  "c3p2": "plant on the right",
+  "c3bin": "red trash can",
+  "c3t1": "small table nearer the back",
+  "c3t2": "small table nearer the front",
+  "c3pot": "soup pot",
+  "c4k1": "cabinet in cabin 1",
+  "c4k2": "cabinet in cabin 2",
+  "c4k4": "cabinet in cabin 4",
+  "c4b1": "yellow suitcase in cabin 1",
+  "c4b2": "purple suitcase in cabin 2",
+  "c4b3": "red suitcase in cabin 3",
+  "c4b4": "green suitcase in cabin 4",
+  "c4d1": "lower bunk in cabin 1",
+  "c4d3": "lower bunk in cabin 3",
+  "c4d4": "lower bunk in cabin 4",
+  "c4sofa": "purple sofa",
+  "c4pot": "potted plant",
+  "c4bench": "purple bench",
+  "c4bin": "purple trash can",
+  "c5l1": "letter rack on the left, nearer the back",
+  "c5l2": "letter rack on the left, nearer the front",
+  "c5l3": "letter rack on the right",
+  "c5desk": "box on the sorting desk",
+  "c5x1": "1st parcel on the belt",
+  "c5x2": "2nd parcel on the belt",
+  "c5x3": "3rd parcel on the belt",
+  "c5x4": "4th parcel on the belt",
+  "c5m1": "mailbag nearer the back",
+  "c5m2": "mailbag by the aisle",
+  "c5m3": "mailbag beside the wooden crates",
+  "c5m4": "cream mailbag",
+  "c5w1": "stacked small crates",
+  "c5w2": "pale wooden crate",
+  "c5b": "orange bench",
+  "c6cart": "luggage cart",
+  "c6bg": "green suitcase",
+  "c6br": "red suitcase",
+  "c6bt": "teal suitcase",
+  "c6bu": "purple suitcase",
+  "c6by": "yellow suitcase",
+  "c6bp": "pink suitcase",
+  "c6t1": "yellow bag on the checking table",
+  "c6t2": "purple bag on the checking table",
+  "c6t3": "teal bag on the checking table",
+  "c6ra": "luggage on the lower left shelf",
+  "c6rb": "luggage on the upper left shelf",
+  "c6rc": "luggage on the lower right shelf",
+  "c6rd": "luggage on the upper right shelf",
+  "c6lk": "locker across from the checking table",
+  "c6box": "wooden crate",
+  "c6pot": "potted plant",
+  "c6bin": "blue trash can",
+  "c7b1": "bench on the left, nearer the back",
+  "c7b2": "bench on the left, nearer the front",
+  "c7b3": "bench on the right",
+  "c7red": "contraband bin",
+  "c7lk": "red and white locker",
+  "c7p1": "plant on the left",
+  "c7p2": "plant on the right",
+  "c7bin": "red trash can",
+  "trav": "suitcase of the {x}",
+  "rack": "no. {n} bag above the seat"
+ },
+ "decoy": [
+  "a whole case of instant noodles",
+  "a hair dryer",
+  "three pairs of smelly socks",
+  "a rubber duck",
+  "an alarm clock, still ringing",
+  "Mom's homemade pickles",
+  "a box of building blocks",
+  "Grandma's false teeth",
+  "a flashlight with dead batteries",
+  "a toy dinosaur",
+  "twelve toothbrushes",
+  "a singing birthday card"
+ ],
+ "ouch": [
+  "Hey! That hurts!",
+  "What was that for?",
+  "Wrong person!",
+  "I'm on your side!"
+ ],
+ "bag": {
+  "empty": "It's empty.",
+  "emptyWait": "It's empty. Wait {n} seconds before opening the next one.",
+  "busy": "You're still tidying up the last one. {n} seconds left.",
+  "need": "Detector needed",
+  "scan": "Scanning… {n}",
+  "decoy": "It's {x}. Not contraband.",
+  "leave": "Leave",
+  "needT": "There's a sealed lead box inside that won't open. Switch to the Inspector, walk over and open the same thing to see inside with the detector.",
+  "needLog": "This one is saved on the Notes page of your handbook.",
+  "fuse": "It's the fuse! Put it in the circuit panel in the Seat Car.",
+  "fuseGone": "The fuse has already been taken.",
+  "proof": "The conductor says, \"You can't open passengers' bags without proof.\" Have the Translator read the station list and the Watcher read the telegram first.",
+  "rackWait": "Wait {n} seconds before opening a bag above a seat.",
+  "rackWrong": "This ticket is real, and the traveler is angry. Wait {n} seconds before opening another bag above a seat.",
+  "rackDone": "You've already opened this one. There's nothing else inside.",
+  "clue": "The ticket is fake! There's a note in the bag with a culprit clue on it:",
+  "slip": "The ticket is fake! There's a claim slip in the bag, written in a foreign language.",
+  "slipMe": "You can read it: \"The fuse is stored on the {side} side of the {car}, in a sealed box.\"",
+  "slipYou": "Switch to the Translator and open the Tickets page of your handbook to read it.",
+  "trav": "The destination and sticker are in your handbook. To see the shadow inside, find the contraband first. Then have the Watcher look at screen 9.",
+  "travDone": "The destination and sticker are in your handbook.",
+  "dest": "Destination",
+  "stick": "Sticker"
+ },
+ "tip": {
+  "hit": "left-click",
+  "hitTouch": "press Use",
+  "go": "Press E to {x}",
+  "goTouch": "Press Use to {x}",
+  "open": "{^hit} to open the {x}",
+  "look": "{^hit} to look in the {x}",
+  "mate": "{^hit} to hit the {x}",
+  "catch": "{^hit} to arrest the {x}",
+  "caught": "The {x} has already been caught",
+  "hitTrav": "You startled the {x}. Find the contraband before you arrest anyone",
+  "hitOther": "You hit a bystander. The culprits are only among the five travelers",
+  "catch1": "One culprit caught. One more to go!",
+  "ouch": "{^x}: {t}",
+  "fuse": "put the fuse in",
+  "panel": "look at the circuit panel",
+  "power": "run the power switches",
+  "cable": "read the telegram",
+  "times": "copy the timetable",
+  "seat": "collect the ticket at seat {n}",
+  "seatSee": "look at the ticket for seat {n}",
+  "seatNo": "Only the Inspector can collect tickets",
+  "desk": "read the three books on the desk",
+  "deskNo": "flip through the books on the desk",
+  "safe": "enter the code on the safe",
+  "wall": "see the shadows on screen 9",
+  "need": "{^x}: {only}",
+  "lock1": "The door is locked. It opens when you fix the circuit panel next to it",
+  "lock2": "The door is locked. It opens when you fix the second circuit panel next to it",
+  "lock3": "The door is locked"
+ },
+ "say": {
+  "done": "This panel is already fixed",
+  "first": "Fix the panel in the Work Car first",
+  "off": "The power is off. You can connect the wires now",
+  "wires": "The four wires aren't all connected yet, so leave the power off for now",
+  "noFuse": "You can't turn the power on without the fuse",
+  "short": "The power tripped. Wait {n} more seconds",
+  "ok1": "All correct! The door to the Seat Car is open, and there's a new culprit clue in your handbook",
+  "ok2": "All correct! All the doors ahead are open, and there's a new culprit clue in your handbook. The train is about to enter a tunnel",
+  "bad": "Zap! Wrong wiring, and the power tripped. Wait {n} seconds before turning it on again",
+  "testFuse": "The test buttons do nothing without the fuse",
+  "testPower": "Turn off the power to panel 2 first, then press a test button",
+  "testOff": "The test is off. You can connect the wires now",
+  "testOn": "Lamp {n} is on. Switch to the Inspector to see its color",
+  "fuse": "The fuse is in. The lamps still have no color, so have the Watcher press the test buttons",
+  "needFuse": "Put the fuse in first",
+  "testing": "There's power during the test. Have the Watcher turn the test off first",
+  "live": "The power is on. Don't touch! Have the Watcher turn it off first",
+  "wired": "All four wires are connected. Switch to the Watcher to turn the power on",
+  "line": "Tap a wire first",
+  "safeWait": "The safe is off. Wait {n} more seconds",
+  "safe": "The safe is open! The contraband is inside, and it has a {x} shadow. You can arrest people now",
+  "safeBad": "Wrong code. Wait {n} seconds to try again",
+  "times": "You copied the timetable into your handbook"
+ },
+ "hud": {
+  "left": "{t} left",
+  "used": "{t} played",
+  "inTunnel": "　In the tunnel",
+  "toTunnel": "　Tunnel in {n} s"
+ },
+ "tabs": {
+  "wire": "Circuits",
+  "ticket": "Tickets",
+  "tunnel": "Tunnel",
+  "ppl": "Suspects",
+  "rec": "Notes",
+  "hint": "Hints"
+ },
+ "page": {
+  "panel1": "Panel 1 (Work Car)",
+  "panel2": "Panel 2 (Seat Car)",
+  "panelOk": "{x}: done",
+  "noBook": "You haven't read the circuit manual yet. Have the Translator read the books on the desk in the Translation Room.",
+  "lamp": "Lamp {n}: {x}",
+  "unknown": "unknown",
+  "tickets": "Tickets (collected {n}/8)",
+  "seat": "Seat",
+  "station": "Got on at",
+  "stamp": "Departure stamp",
+  "seatN": "No. {n}",
+  "noTicket": "No tickets collected yet",
+  "plan": "Planned time",
+  "planGo": "It's on the timetable at the front of the Work Car",
+  "late": "Late tonight",
+  "lateN": "{n} min late",
+  "onTime": "on time",
+  "lateGo": "Have the Watcher read the telegram in the CCTV Room",
+  "how": "Add tonight's delay to the planned time to get the real departure time. If a ticket's time doesn't match, it's a fake. There are exactly two.",
+  "slip": "Claim slip",
+  "slipNo": "It's in a foreign language. Switch to the Translator, then open this page again.",
+  "tunnel": "When the train goes dark in the tunnel, one sign lights up on the left wall and one on the right wall of four cars. Only one side is real, and screen 8 in the CCTV Room tells you which. Left and right are as you face the front of the train.",
+  "tunnelPick": "Tap a car first, then tap the sign you saw there:",
+  "tunnelBook": "The sign book in the Translation Room tells you which number each sign stands for.",
+  "sign": "Sign {n}",
+  "men": "Two of the five travelers are the culprits. Open their suitcases to see their destinations and stickers. Every clue is true.",
+  "menFew": "Clues so far: {n}. You need all five to be sure who the two culprits are.",
+  "menCatch": "You can arrest people now! Walk up to a culprit. If the screen says \"arrest\", {hit} and you arrest them. If it says \"look\", you only look in the suitcase. Arrest one wrong person and you lose.",
+  "menWait": "Find the contraband before you arrest anyone. It's in the safe in the Luggage Car.",
+  "noClue": "Not found yet ({x})",
+  "people": "The five travelers",
+  "person": "Traveler",
+  "noBag": "Not opened yet",
+  "caught": "Caught",
+  "shadeGo": "?",
+  "exH": "How do clues work? A small example",
+  "ex": [
+   "Say there are only three travelers: A, B and C. A and B are both going to Stonegate. C is going to Snowfield.",
+   "If a clue says \"The two culprits are going to different stations\", A and B can't both be culprits, because they're going to the same station. Rule that pair out.",
+   "That leaves two pairs: A and C, or B and C. Use the next clue to keep ruling out pairs until only one is left.",
+   "\"At least one\" means it could be just one of them, or both."
+  ],
+  "hintNone": "Only press this when you're stuck. Each step has two hints. The first points you in the right direction, and the second gives you the answer.",
+  "hintEnd": "You've seen all the hints for this step",
+  "hintMore": "See hint {n}"
+ },
+ "rec": {
+  "clues": "Clues",
+  "opened": "Things you opened",
+  "wait": "Sealed boxes waiting for the Inspector",
+  "noOpen": "You haven't opened anything yet.",
+  "noWait": "No sealed boxes are waiting for the Inspector.",
+  "seen": "Things you've read",
+  "noSeen": "You haven't read any devices or books yet.",
+  "waitTip": "Switch to the Inspector, walk over and open the same thing to see inside.",
+  "at": "{car} · {x}",
+  "what": "{at}: {w}",
+  "empty": "nothing",
+  "decoy": "{x} (not contraband)",
+  "fuse": "the fuse",
+  "slip": "the claim slip",
+  "clue": "a culprit clue",
+  "wrong": "the ticket was real, wrong bag",
+  "trav": "going to {a}, {b} sticker",
+  "need": "a sealed box, detector needed",
+  "clueRow": "{x} ({from})",
+  "slipRow": "Claim slip: the fuse is on the {side} side of the {car}",
+  "books": "You read three books: the circuit manual, the station list and the sign book",
+  "times": "You copied the timetable",
+  "cable": "You read the telegram and know how late the train is at each station tonight",
+  "lamp": "You saw that lamp {n} on panel 2 is {x}",
+  "shade": "You saw the shadows of all five suitcases on screen 9",
+  "item": "You opened the safe and found the contraband. It has a {x} shadow",
+  "panel": "You fixed circuit panel {n}",
+  "catch": "You caught the {x}",
+  "n": [
+   "1",
+   "2"
+  ]
+ },
+ "panel": {
+  "title": [
+   "Circuit panel in the Work Car",
+   "Circuit panel in the Seat Car"
+  ],
+  "done": "Already fixed",
+  "noFuse": "A fuse is missing, so nothing on the panel works",
+  "live": "The power is on. Don't touch the wires! Have the Watcher turn it off first",
+  "off": "The power is off. You can connect the wires now",
+  "wire": "{^x} wire",
+  "lamp": "Lamp {n}",
+  "lampC": "{^x} lamp",
+  "lampNo": "No color yet",
+  "none": "Not connected",
+  "to": "To lamp {n}",
+  "how": "Tap a wire first, then tap the lamp it goes to. Count the lamps from the left.",
+  "only": "Only the Inspector can connect wires.",
+  "sign": "Circuit panel: {x}",
+  "s": {
+   "done": "fixed",
+   "noFuse": "fuse missing",
+   "live": "live, don't touch",
+   "off": "off, safe to wire"
+  }
+ },
+ "power": {
+  "title": "Power switches",
+  "n": [
+   "Panel 1 (Work Car)",
+   "Panel 2 (Seat Car)"
+  ],
+  "done": "Fixed",
+  "on": "Power on",
+  "half": "Power off, wires not finished",
+  "full": "Power off, all four wires connected",
+  "cut": "Turn power off",
+  "give": "Turn power on",
+  "testH": "Test buttons for panel 2",
+  "test": "Press one and that lamp shows its color. The Inspector has to stand at the circuit panel to see it."
+ },
+ "cable": {
+  "title": "Telegram",
+  "a": "Tonight's departures:",
+  "late": "leaves {n} minutes late",
+  "ok": "leaves on time",
+  "z": "It's in your handbook now."
+ },
+ "desk": {
+  "title": "Three books on the desk",
+  "ru": "Электрический щит. Названия станций. Книга знаков.",
+  "no": "It's all in a foreign language. Only the Translator can read it.",
+  "wire": "Circuit manual",
+  "one": "Panel 1",
+  "two": "Panel 2",
+  "stops": "Station list",
+  "signs": "Sign book",
+  "z": "All three books are translated and in your handbook."
+ },
+ "seat": {
+  "title": "Ticket for seat {n}",
+  "no": "The station name is in a foreign language. Have the Translator read the station list first.",
+  "how": "If you think this ticket is fake, look up and {hit} to open the no. {n} bag above. If you're wrong, you wait {sec} seconds.",
+  "opened": "You've already opened the bag above."
+ },
+ "shade": {
+  "title": "Screen 9: shadows of the five suitcases",
+  "z": "They're in your handbook now."
+ },
+ "safe": {
+  "title": "Safe",
+  "how": "The code has four digits. Turn the signs from the four cars into numbers, going from the back of the train to the front.",
+  "clear": "Clear"
+ },
+ "hints": [
+  [
+   "First have the Watcher turn off the power to panel 1 in the CCTV Room. The Translator reads the circuit manual in the Translation Room, and the Inspector follows its four sentences to connect the wires. When that's done, have the Watcher turn the power back on.",
+   "The answer: {x}. Count the lamps from the left."
+  ],
+  [
+   "Add tonight's delay to the planned time for each of the three stations, then compare with the tickets. At the station with no fakes, all four tickets show the same time.",
+   "The fake tickets are for seats {x}."
+  ],
+  [
+   "Have the Translator read the claim slip. It says which car, and whether it's on the left or the right. Left and right are as you face the front of the train.",
+   "The fuse is in the {x}. The Inspector has to open it."
+  ],
+  [
+   "The Watcher presses one test button at a time. After each one, switch to the Inspector at the circuit panel to see the color. After all four, turn the test off before connecting the wires.",
+   "The answer: {x}."
+  ],
+  [
+   "Before the tunnel, put the three characters in different cars and switch between them while it's dark. The arrow on the Watcher's screen 8 tells you left or right.",
+   "The real signs are on the {side}. The code is {x}."
+  ],
+  [
+   "Look at all five suitcases and the shadows on screen 9 first. Then take one clue at a time and rule out the pairs that can't be right.",
+   "One of the culprits is the {x}."
+  ]
+ ],
+ "hintWire": "{a} wire to lamp {n}",
+ "hintSep": ", ",
+ "hintAnd": " and ",
+ "steps": [
+  "Fix the first panel",
+  "Check the tickets",
+  "Find the fuse",
+  "Fix the second panel",
+  "Go through the tunnel",
+  "Catch the culprits"
+ ],
+ "end": {
+  "win": "You win! Both culprits are caught",
+  "wrong": "Wrong person. The real culprits got away",
+  "time": "The train arrived. The culprits got off and escaped",
+  "used": "This game took {t}. Your title: ",
+  "wrongMan": " You arrested the {x}.",
+  "real": "The real culprits",
+  "item": "The contraband",
+  "itemV": "{x} shadow",
+  "itemNo": "{x} shadow (not found)",
+  "w": "Wrong wiring",
+  "bag": "Wrong bags above seats",
+  "safe": "Wrong codes",
+  "empty": "Empty finds",
+  "hits": "Team hits",
+  "hint": "Hints used",
+  "sw": "Character switches",
+  "times": "×{n}",
+  "clues": "The five clues",
+  "again": "Play again",
+  "map": "Back to map",
+  "sep": ", ",
+  "name": {
+   "time": "Missed the Stop",
+   "wrong": "Wrong Person Specialist",
+   "clean": "Train Detective",
+   "hits": "Heavy Hitter",
+   "w": "Short-Circuit Champion",
+   "bag": "Luggage Raider",
+   "safe": "Button Masher",
+   "empty": "Train Ransacker",
+   "hint": "Handbook's Best Friend",
+   "ok": "Reliable Inspector"
+  }
+ },
+ "pop": {
+  "leave": "Leave"
+ },
+ "label": {
+  "power": "POWER",
+  "on": "ON",
+  "off": "OFF",
+  "p": [
+   "Panel 1",
+   "Panel 2"
+  ],
+  "test": "Test",
+  "cable": "Telegraph",
+  "books": "Three books",
+  "seat": "Seat {n}",
+  "rack": "Bag {n}",
+  "to": "To",
+  "code": "4 digits",
+  "open": "OPEN",
+  "only": "Watcher only",
+  "side": "{^x} side",
+  "next": "To {x}",
+  "back": "Back to {x}",
+  "panel": "Circuit panel",
+  "desk": "Service desk",
+  "ban": "CONTRABAND",
+  "chief": "Conductor",
+  "times": "Timetable",
+  "timesSub": "These are the planned times. Check the telegram for tonight's delays",
+  "draw": "Draw the signs here",
+  "what": "?"
+ },
+ "stops": [
+  "Mistport",
+  "Pine Ridge",
+  "White River Border",
+  "Stonegate",
+  "Snowfield",
+  "Star City"
+ ],
+ "ui": {
+  "title": "Level 3 map: International Night Train",
+  "h1": "Level 3: International Night Train",
+  "sub": "Search the train car by car from the back, and catch the culprits before it arrives.",
+  "pickCar": "Choose a car",
+  "load": "Loading…",
+  "loadMB": "Loading… {n} MB",
+  "fail": "Couldn't load. Please refresh the page",
+  "solo": "Solo puzzle",
+  "soloGo": "Continue solo puzzle",
+  "resume": "Continue from where you left off",
+  "into": "Walk into the {x}",
+  "tail": "Walk in from the back",
+  "seeTunnel": "See the tunnel",
+  "mark": "Show device locations",
+  "k1": "Circuits: each car has a circuit panel next to the door toward the front",
+  "k2": "Timetable: compare the one by the conductor with the ticket holders at the seats",
+  "k3": "Tunnel: glowing signs appear on the walls only when it's completely dark",
+  "tunnel": "Tunnel T",
+  "map": "Map M",
+  "pause": "Pause / leave Esc",
+  "tunnelT": "Tunnel",
+  "mapT": "Map",
+  "pauseT": "Pause / leave",
+  "roles": "Switch character",
+  "book": "Handbook",
+  "more": "▼ Scroll down for more",
+  "use": "Use",
+  "jump": "Jump",
+  "go": "Keep playing",
+  "toMap": "Back to map",
+  "save": "Save and leave",
+  "quit": "Quit without saving",
+  "sens": "Look sensitivity",
+  "paused": "Paused",
+  "gone": "You've left",
+  "savedSolo": "Your game is saved. You can close this tab. Next time, open it in the same browser and press \"Continue solo puzzle\" to carry on.",
+  "savedWalk": "Your place is saved. You can close this tab. Next time, open it in the same browser to continue from here.",
+  "failed": "This browser doesn't let pages save, so your game wasn't saved.",
+  "quitted": "Nothing was saved. You can close this tab.",
+  "at": "You're in the {x}.",
+  "link": "passage between cars",
+  "free": "Turn off the time limit",
+  "limit": "Go back to {n} minutes",
+  "sound": "Sound on",
+  "mute": "Sound off",
+  "hintPanel": "Circuit panel: in the solo puzzle, connect the wires correctly to open the door ahead",
+  "hintTimes": "Timetable: in the solo puzzle, compare it with the tickets to find the fakes",
+  "hintGlow": "There's a glowing sign nearby",
+  "keys": [
+   [
+    "W A S D",
+    "Walk. Hold Shift to run"
+   ],
+   [
+    "Space",
+    "Jump"
+   ],
+   [
+    "Mouse",
+    "Look around"
+   ],
+   [
+    "T, M",
+    "Go in and out of the tunnel, see the map (not in the solo puzzle)"
+   ],
+   [
+    "1 2 3",
+    "Solo puzzle: switch to the Translator, Inspector or Watcher"
+   ],
+   [
+    "Left click",
+    "Solo puzzle: open things, swing your hand, arrest people"
+   ],
+   [
+    "E",
+    "Solo puzzle: use devices"
+   ],
+   [
+    "Q",
+    "Solo puzzle: handbook"
+   ],
+   [
+    "Esc",
+    "Pause, save or leave"
+   ]
+  ],
+  "keysTouch": [
+   [
+    "Left circle",
+    "Walk. Push it to the edge to run"
+   ],
+   [
+    "Right side",
+    "Swipe to look around"
+   ],
+   [
+    "Use",
+    "Solo puzzle: open things, use devices, swing your hand, arrest people"
+   ]
+  ]
+ },
+ "fmt": {
+  "pair": "{a}: {b}",
+  "room": "{a} · {b}",
+  "when": "{a}　{b}",
+  "then": "{a} {b}"
+ }
+}
