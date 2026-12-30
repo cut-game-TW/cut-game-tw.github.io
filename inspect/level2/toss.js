@@ -1,0 +1,82 @@
+/* 第二關：推車、拋人、吊鉤，都是把人弄進空貨櫃的新方法。只有規則，沒有畫面，單人和多人共用。stuff.js 會把這一份接進去，畫面和按鈕在 cart.js
+   G.ct   全場只有一台的推車 {by 誰在推（沒有人是空的）, x, y, a 停在哪裡、朝哪邊, t 幾秒停下或開始推, q 車上載著誰, qt 幾秒上車, qe 幾秒跳車, tp 幾秒翻車}
+   G.fly  飛在空中的人 {誰:[從 x, y, 到 x, y, 幾秒起飛, 幾秒落地, 幾秒站起來, 飛進哪個空貨櫃（-1 沒有）, 誰弄的, 有沒有撞牆彈回來, 怎麼飛的, 起飛的高度]}
+          怎麼飛的：c 推車急停、t 用手拋、o 從推車跳下來、x 翻車、h 從吊鉤掉下來
+   G.hk   監控員的吊鉤，全場一個 {by 誰叫的（沒有在用是空的）, x, y 瞄準哪裡, t0 幾秒叫的, t1 幾秒勾人, t2 幾秒放進貨櫃, q 勾到誰, n 放進哪個空貨櫃, k 被勾的人按了幾下, cd 幾秒以後才能再用, nb 電腦監控員下次什麼時候用}
+   K：{nav, sight, eyes(), at(G, q), away(G, q, t), stuck(G, q), net(G, k), bot(G, k), used(G) 有人的空貨櫃, put(G, 誰, 誰, 哪個), up(G, q) 扶起滑倒的人, walk(G, q, x, y, 幾秒) 嫌犯走回去, KEYS, WHO, SAFE, done} */
+self.CART = {x:2.3, y:-22.9, a:0, D:1.2, L:.66, W:.42, H:.36};   // 平常停在哪裡、朝哪邊；中心離推的人多遠、半長、半寬、車板多高
+self.ROOF = [[-42.2, -27.9, -28.6, -17.9], [-43.2, -25.9, -12.2, 9.2], [25.7, 40, -7.3, 4.3]];   // 上面有屋頂的地方：港務室、查驗倉庫、監控塔和樓梯。用 t/roof.js 掃過整張地圖
+self.makeToss = K => {
+const WARN = 1.5, MISS = 1.25, UP = 1, DOWN2 = .9, HIGH = 5.7, FAST = 8, COOL = 30, COOL0 = 8, RANGE = 26, KICKS = 10, OFTEN = [80, 130];   // 吊鉤：影子出現多久才下來、離多遠算躲開、拉上去幾秒、放下來幾秒、吊多高、每秒移動幾公尺、用過要等幾秒、沒勾到等幾秒、多遠勾得到、狂按幾下掙脫、電腦多久用一次
+const RIDE = 8, KICK = .15, LEAST = 1.6, REST = 45, IDLE = 25, SLIP = 1.8, WALK = 2.6, TOP = 5.7, DOWN = 1.25, ARM = 3.4, LOW = 1.6, FAR = 7;   // 車上最多幾秒、狂按一下少幾秒、最少幾秒、停多久沒人用就回原位、推的人翻車躺幾秒、推車起步和最快每秒幾公尺、落地後躺幾秒、多近撞得到、拋多近和多遠
+const {KEYS, WHO} = K, r1 = v => Math.round(v*10)/10, r2 = v => Math.round(v*100)/100, turn = a => Math.atan2(Math.sin(a), Math.cos(a)), cap = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), home = t => ({by:'', x:CART.x, y:CART.y, a:CART.a, t:r1(t || 0), q:'', qt:0, qe:0, tp:0}), rest = (cd = 0, nb = 0) => ({by:'', x:0, y:0, t0:0, t1:0, t2:0, q:'', n:-1, k:0, cd:r1(cd), nb:r1(nb)}), make = () => ({ct:home(0), fly:{}, hk:rest(0, 60 + Math.random()*40)});
+const spot = {}, on = (G, q) => !!G.fly?.[q] || !!G.hk?.q && G.hk.q === q || !!G.ct?.q && G.ct.q === q, ahead = (e, d = CART.D) => [e.x - Math.sin(e.yaw || 0)*d, e.y + Math.cos(e.yaw || 0)*d];
+// 推車現在在哪裡 [x, y, 朝向]
+function cart(G){ const c = G.ct, e = c.by && K.eyes(G).find(o => o.k === c.by); return e ? [...ahead(e), e.yaw || 0] : [c.x, c.y, c.a]; }
+// 飛的人在哪裡 [x, y, 面向, 高度]。落地後往前滑一小段；撞牆的先飛到牆邊再彈回來
+function path(f, t){ const [x0, y0, x1, y1, t0, t1, , n, , hit, kind, z0] = f, L = Math.hypot(x1 - x0, y1 - y0) || .01, ux = (x1 - x0)/L, uy = (y1 - y0)/L, u = cap((t - t0)/(t1 - t0)), face = Math.atan2(-ux, uy), top = kind === 'h' ? 0 : kind === 'o' ? .35 : Math.min(1, .3 + L*.1); let d, z;
+  if(n >= 0){ d = L*u; z = z0 + (.5 - z0)*u + top*4*u*(1 - u); } else if(hit){ const w = L + .6; d = u < .62 ? w*u/.62 : L + .6*(1 - (u - .62)/.38); z = u < .62 ? z0 + (.75 - z0)*u/.62 + top*4*(u/.62)*(1 - u/.62)*.7 : .75*(1 - ((u - .62)/.38)**2); } else { const s = cap((t - t1)/.45); d = L*(.84*u + .16*(1 - (1 - s)**2)); z = z0*(1 - (kind === 'h' ? u*u : u)) + top*4*u*(1 - u); }
+  return [x0 + ux*d, y0 + uy*d, face, Math.max(0, z)]; }
+function away(G, q, t = G.t){ const f = G.fly?.[q]; if(f) return path(f, t); if(q && G.hk?.q === q){ const h = hookAt(G.hk, t); return [h.x, h.y, h.f, h.z]; } if(G.ct?.q !== q || !q) return null; const [x, y, a] = cart(G); return [x, y, a, CART.H]; }
+const taken = G => [...K.used(G), ...Object.values(G.fly || {}).map(f => f[7]), ...(G.hk?.by ? [G.hk.n] : [])];
+
+/* ---------- 前面有沒有開著門的空貨櫃 ----------
+   e 從哪裡、朝哪邊，far 最遠飛多遠。判定很寬：歪一點、斜一點都會進去 */
+function mouth(G, e, far, wide = 1){ if(!e || (e.z || 0) > .35) return -1; const busy = taken(G); let best = -1, low = 9e9; CRATES.forEach((c, i) => { if(busy.includes(i)) return; const [x, y] = c.door, d = Math.hypot(x - e.x, y - e.y), deep = (e.x - c.x)*c.dx + (e.y - c.y)*c.dy; if(d > far || deep < CRATE.L - .1) return; const off = Math.abs(turn(Math.atan2(-(x - e.x), y - e.y) - (e.yaw || 0))); if(off > (.16 + Math.atan2(1.15, Math.max(.6, d)))*wide) return; if(d > 1.2 && (deep - CRATE.L)/d < .34) return; if(d > .6 && !K.sight(e.x, e.y, x + c.dx*.25, y + c.dy*.25)) return; const v = d + off*3; if(v < low){ low = v; best = i; } }); return best; }
+// 沒有貨櫃：沿著地板飛，碰到牆就彈回來。所以不會掉進海裡、不會卡進牆裡
+const ok = (x, y) => { const n = K.nav(); if(!n) return true; const f = n.floor(x, y, 0); return f !== null && f < .3; };
+function land(e, far){ const a = e.yaw || 0, dx = -Math.sin(a), dy = Math.cos(a); let d = 0, x = e.x, y = e.y; while(d < far){ const nx = e.x + dx*(d + .15), ny = e.y + dy*(d + .15); if(!ok(nx, ny) || !K.sight(x, y, nx, ny)) break; d += .15; x = nx; y = ny; } const hit = d < far - .2; if(hit) d = Math.max(0, d - .55); return {x:e.x + dx*d, y:e.y + dy*d, hit:hit && d > .5 ? 1 : 0, d}; }
+
+/* ---------- 起飛 ---------- */
+function launch(G, by, q, e, far, kind, z0, from){ const n = kind === 'c' || kind === 't' ? mouth(G, e, Math.max(3.4, far + 1.5)) : -1, [x0, y0] = from || [e.x, e.y]; let x1, y1, hit = 0; if(n >= 0){ const c = CRATES[n]; x1 = c.x + c.dx*.95; y1 = c.y + c.dy*.95; } else { const l = land(e, far); x1 = l.x; y1 = l.y; hit = l.hit; }
+  const L = Math.hypot(x1 - x0, y1 - y0), t1 = G.t + (kind === 'o' ? .45 : cap(.28 + L*.085, .45, .95)) + (hit ? .3 : 0), end = n >= 0 ? t1 + .1 : t1 + (kind === 'o' ? .3 : DOWN); (G.fly ||= {})[q] = [r2(x0), r2(y0), r2(x1), r2(y1), r1(G.t), r2(t1), r2(end), n, by, hit, kind, z0]; delete G.im[q]; }
+function rise(G, q){ const f = G.fly[q]; delete G.fly[q]; G.im[q] = r1(G.t + K.SAFE); if(q[1]) K.walk(G, q, f[2], f[3], .3); }
+// 從推車上下來：往旁邊有地板的地方跳
+function hop(G, kind = 'o'){ const c = G.ct, q = c.q, [x, y, a] = cart(G); if(!q) return; c.q = ''; const by = c.by; let best = null; for(const s of [1.57, -1.57, 2.3, -2.3, .8, -.8, 0, 3.14]){ const l = ok(x, y) ? land({x, y, yaw:a + s}, kind === 'x' ? 1.7 : 1.15) : null; if(l && (!best || l.d > best.l.d + .3)) best = {l, s}; } const e = by && K.eyes(G).find(o => o.k === by); if(!best || best.l.d < .3) launch(G, by, q, {x:e?.x ?? spot.x ?? x, y:e?.y ?? spot.y ?? y, yaw:a}, .3, kind, CART.H, [x, y]); else launch(G, by, q, {x, y, yaw:a + best.s}, kind === 'x' ? 1.7 : 1.15, kind, CART.H); }
+function park(G, p){ const c = G.ct; if(!c.by) return; const e = K.eyes(G).find(o => o.k === c.by), [x, y, a] = p && Array.isArray(p) && p.length === 3 && p.every(Number.isFinite) && (!e || Math.hypot(p[0] - e.x, p[1] - e.y) < 3.5) ? p : cart(G); let to = [x, y]; if(!ok(x, y)){ to = null; const b = e && e.z < .3 ? e : spot; if(b.x !== undefined) for(let d = CART.D; d >= 0 && !to; d -= .13){ const q = [b.x + (x - b.x)*d/CART.D, b.y + (y - b.y)*d/CART.D]; if(ok(...q)) to = q; } if(!to) Object.assign(c, {x:CART.x, y:CART.y, a:CART.a}); } if(to) Object.assign(c, {x:r2(to[0]), y:r2(to[1]), a:r2(turn(a))}); c.by = ''; c.t = r1(G.t); }
+
+/* ---------- 吊鉤 ----------
+   鉤子從天上下來：先有影子，過一下才勾人，看到影子走開就勾不到。勾到了拉到貨櫃上面的高度，直直移到空貨櫃門口放下來 */
+const sky = (x, y) => !ROOF.some(r => x > r[0] && x < r[1] && y > r[2] && y < r[3]), solids = () => K.solids?.() || [];
+const clear = (ax, ay, bx, by) => !solids().some(s => { if(s[5] < HIGH - .1) return false; const n = Math.ceil(Math.hypot(bx - ax, by - ay)/.4) || 1; for(let i = 0; i <= n; i++){ const x = ax + (bx - ax)*i/n, y = ay + (by - ay)*i/n; if(x > s[0] - .4 && x < s[1] + .4 && y > s[2] - .4 && y < s[3] + .4) return true; } return false; });
+// 看不看得到那個人：從眼睛到他胸口拉一條線，樓上看樓下也算
+const spy = (a, b) => { const z0 = (a.z || 0) + 1.35, z1 = (b.z || 0) + 1, n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y)/.3) || 1; return !solids().some(s => { if(s[5] === 1.6) return false; for(let i = 1; i < n; i++){ const x = a.x + (b.x - a.x)*i/n, y = a.y + (b.y - a.y)*i/n, z = z0 + (z1 - z0)*i/n; if(x > s[0] && x < s[1] && y > s[2] && y < s[3] && z > s[4] && z < s[5]) return true; } return false; }); };
+function nearest(G, x, y){ const busy = taken(G); let best = -1, low = 9e9; CRATES.forEach((c, i) => { const [a, b] = c.stand, d = Math.hypot(a - x, b - y); if(busy.includes(i) || d >= low || !sky(a, b) || !clear(x, y, a, b)) return; low = d; best = i; }); return best; }
+// 不能勾的原因：cd 還在休息、safe 剛被抓過、in 上面有屋頂、far 太遠或被擋住、none 沒有空貨櫃、no 其他。可以就是空的
+function hookNo(G, k, q, pos = q => K.at(G, q), t = G.t, all = false){ const h = G.hk; if(!h || k !== 'c' || !free(G, k) || G.ct?.by === k || !WHO.includes(q) || q === k || K.stuck(G, q) || K.done(G, q)) return 'no'; if(h.by || h.cd > t) return 'cd'; if((G.im[q] || 0) > t) return 'safe'; const a = pos(k), b = pos(q); if(!a || !b) return 'no'; if((b.z || 0) > .35 || !sky(b.x, b.y)) return 'in'; if(!all && (Math.hypot(a.x - b.x, a.y - b.y) > RANGE || !spy(a, b))) return 'far'; return nearest(G, b.x, b.y) < 0 ? 'none' : ''; }
+function hook(G, k, q, all){ if(hookNo(G, k, q, undefined, G.t, all)) return false; const p = K.at(G, q); Object.assign(G.hk, {by:k, x:r2(p.x), y:r2(p.y), t0:r1(G.t), t1:r1(G.t + WARN), t2:0, q:'', n:nearest(G, p.x, p.y), k:0}); return true; }
+// 鉤子和勾到的人在哪裡。z 是腳的高度，down 是鉤子還在往下還是空空地往上
+function hookAt(h, t){ if(!h.q) return {x:h.x, y:h.y, z:t < h.t1 ? 11*(1 - cap((t - h.t0)/(h.t1 - h.t0))**2) : Math.min(11, (t - h.t1)*9), f:0}; const [bx, by] = CRATES[h.n].stand, L = Math.hypot(bx - h.x, by - h.y), go = Math.max(.9, L/FAST), e = u => { u = cap(u); return u*u*(3 - 2*u); }, a = e((t - h.t1)/UP), b = e((t - h.t1 - UP*.8)/go), c = e((t - h.t2 + DOWN2)/DOWN2); return {x:h.x + (bx - h.x)*b, y:h.y + (by - h.y)*b, z:.12 + (HIGH - .12)*a*(1 - c) + .25*c, f:Math.atan2(CRATES[h.n].dx, -CRATES[h.n].dy) + (1 - b)*2.5}; }
+function rested(G, cd){ G.hk = rest(G.t + cd, G.t + OFTEN[0] + Math.random()*(OFTEN[1] - OFTEN[0])); }
+// 半路掉下來：掉在正下方，下面是貨櫃就掉到旁邊的地上
+function fall(G){ const h = G.hk, q = h.q, p = hookAt(h, G.t); if(!q){ rested(G, COOL0); return; } let to = null; for(let d = 0; d < 9 && !to; d += .6) for(let i = 0; i < 12 && !to; i++){ const a = i*Math.PI/6, x = p.x + Math.cos(a)*d, y = p.y + Math.sin(a)*d; if(ok(x, y)) to = [x, y]; } to ||= CRATES[h.n].stand; const by = h.by; rested(G, COOL); const t1 = G.t + .35 + p.z*.09; (G.fly ||= {})[q] = [r2(p.x), r2(p.y), r2(to[0]), r2(to[1]), r1(G.t), r2(t1), r2(t1 + DOWN), -1, by, 0, 'h', r2(p.z)]; delete G.im[q]; }
+function hookTick(G){ const h = G.hk; if(!h) return; if(!h.by){ if(K.bot(G, 'c') && G.t >= h.nb && !G.ask && G.phase === 'play'){ h.nb = r1(G.t + 6); const men = WHO.filter(q => q[1]), mate = KEYS.filter(k => k !== 'c'), hot = mate.filter(k => !K.bot(G, k)), r = Math.random(), from = r < .3 ? hot : r < .55 ? mate.filter(k => K.bot(G, k)) : men; const ok = from.filter(q => !G.dr[q] && G.ct?.by !== q && !hookNo(G, 'c', q, undefined, G.t, true)); if(ok.length) hook(G, 'c', ok[Math.random()*ok.length | 0], true); } return; }
+  if(G.ask || G.phase !== 'play') return fall(G); if(!h.q){ if(G.t < h.t1) return; if(G.t < h.t1 + .05 || !h.t2){ h.t2 = r1(h.t1 + .6); let best = '', low = MISS; for(const q of WHO){ const p = K.at(G, q); if(!p || (p.z || 0) > .5 || q === h.by || K.stuck(G, q) || G.dr[q] || (G.im[q] || 0) > G.t || K.done(G, q)) continue; const d = Math.hypot(p.x - h.x, p.y - h.y); if(d < low){ low = d; best = q; } } if(best){ const p = K.at(G, best); if(G.slip?.[best]) K.up(G, best); if(G.fx?.[best]) for(const e of 'npf') delete G.fx[best][e]; delete G.bk[best]; const [bx, by] = CRATES[h.n].stand; Object.assign(h, {q:best, x:r2(p.x), y:r2(p.y), t1:r1(G.t), t2:r2(G.t + UP*.8 + Math.max(.9, Math.hypot(bx - p.x, by - p.y)/FAST) + DOWN2)}); return; } } if(G.t > h.t1 + 1) rested(G, COOL0); return; }
+  if(K.done(G, h.q) || h.k >= KICKS) return fall(G); if(G.t >= h.t2){ const {q, n, by} = h; rested(G, COOL); if(!K.used(G).includes(n)) K.put(G, by, q, n); else (G.fly ||= {})[q] = [...CRATES[n].stand, ...CRATES[n].stand, r1(G.t), r1(G.t + .2), r1(G.t + .4), -1, by, 0, 'o', .2]; } }
+/* ---------- 誰能做什麼 ---------- */
+const free = (G, k) => G.phase === 'play' && !G.ask && !K.stuck(G, k) && !G.dr[k] && !G.slip?.[k] && !K.net(G, k);
+const canPush = (G, k, e = K.at(G, k), more = 0) => { if(!G.ct || G.ct.by || !free(G, k) || !e || e.z > .35) return false; return Math.hypot(e.x - G.ct.x, e.y - G.ct.y) < 1.9 + more; };
+const canRide = (G, q, t = G.t) => { const c = G.ct; return !!c?.by && !c.q && c.by !== q && WHO.includes(q) && G.phase === 'play' && !G.ask && !K.stuck(G, q) && !G.dr[q] && !((G.im[q] || 0) > t) && !K.done(G, q); };
+function ram(G, k, q){ const c = G.ct; if(c.by !== k || !canRide(G, q)) return; const p = K.at(G, q), [x, y] = cart(G); if(!p || p.z > .7 || Math.hypot(p.x - x, p.y - y) > ARM) return; if(G.slip?.[q]) K.up(G, q); if(G.fx?.[q]) for(const e of 'npf') delete G.fx[q][e]; delete G.bk[q]; c.q = q; c.qt = r1(G.t); c.qe = r1(G.t + RIDE); }
+const FREE = /^(open|crack|hold|take)$/;   // 推著車的時候不能做的事
+function apply(G, k, c, x, y){ const C = G.ct; if(!C) return false;
+  if(c === 'cart'){ if(x === 'get'){ if(canPush(G, k, undefined, 1.2)) Object.assign(C, {by:k, t:r1(G.t), q:'', tp:0}); } else if(C.by === k){ if(x === 'let'){ hop(G); park(G, y); } else if(x === 'ram') typeof y === 'string' && ram(G, k, y); else if(x === 'stop'){ const e = K.eyes(G).find(o => o.k === k); if(C.q && e){ const q = C.q, from = cart(G); C.q = ''; launch(G, k, q, e, cap(1.4 + (Number.isFinite(y) ? y : 0)*.95, LOW, FAR), 'c', CART.H + .1, from); } } else if(x === 'tip'){ hop(G, 'x'); park(G, y); C.tp = r1(G.t); G.slip[k] = ['b', r1(G.t), r1(G.t + SLIP)]; } } return true; }
+  if(c === 'toss'){ const d = G.dr[k], e = K.eyes(G).find(o => o.k === k); if(d && e && Number.isFinite(x)){ const q = d[0]; delete G.dr[k]; launch(G, k, q, e, LOW + (FAR - LOW)*cap(x), 't', .55, [e.x - Math.sin(e.yaw)*.6, e.y + Math.cos(e.yaw)*.6]); } return true; }
+  if(c === 'hook'){ if(typeof x === 'string') hook(G, k, x); return true; } if(c === 'wig' && G.hk?.q === k){ G.hk.k += cap(x | 0, 1, 6); return true; }
+  if(c === 'wig' && C.q === k){ C.qe = Math.min(C.qe, Math.max(r1(C.qt + LEAST), r2(C.qe - KICK*cap(x | 0, 1, 6)))); return true; }
+  if((G.fly[k] || G.hk?.q === k) && !/^(vote|post|check|acc|lamp|chart|clip|hit)$/.test(c)) return true; return C.by === k && FREE.test(c); }
+function tick(G){ const c = G.ct, F = G.fly; if(!c) return; hookTick(G); const e = c.by && K.eyes(G).find(o => o.k === c.by);
+  if(e && e.z < .3 && ok(e.x, e.y)){ spot.x = e.x; spot.y = e.y; }
+  if(c.q && (G.ask || G.phase !== 'play' || !c.by || K.done(G, c.q) || G.t >= c.qe)) hop(G);
+  if(c.by && (!e || e.z > .35 || !free(G, c.by))){ hop(G); park(G); }
+  if(c.by && e){ if(Math.hypot(e.x - (spot.mx ?? 99), e.y - (spot.my ?? 99)) > .5){ spot.mx = e.x; spot.my = e.y; if(G.t - c.t > 5) c.t = r1(G.t); } else if(G.t - c.t > IDLE){ hop(G); park(G); } }   // 握著不動太久（也許離線了）就放手，讓別人用
+  if(!c.by && G.t - c.t > REST && (c.x !== CART.x || c.y !== CART.y) && !K.eyes(G).some(o => Math.hypot(o.x - c.x, o.y - c.y) < 6 && (o.z || 0) < 2)) Object.assign(c, home(G.t));
+  for(const q in F){ const f = F[q]; if(f[7] >= 0){ if(G.t < f[5]) continue; delete F[q]; if(!G.ask && G.phase === 'play' && !K.used(G).includes(f[7])) K.put(G, f[8] || q, q, f[7]); else { const s = CRATES[f[7]].stand; F[q] = f; f[2] = s[0]; f[3] = s[1]; rise(G, q); } } else if(G.t >= f[6] || G.phase !== 'play') rise(G, q); } }
+// 全部放下來：結束、斷線
+function clear_(G){ if(!G.ct) return; if(G.hk?.by) fall(G); if(G.ct.q) hop(G); if(G.ct.by) park(G); for(const q in G.fly){ const f = G.fly[q]; if(f[7] >= 0) [f[2], f[3]] = CRATES[f[7]].stand; rise(G, q); } }
+function left(G, k){ if(G.hk?.q === k || G.hk?.by === k) fall(G); if(G.ct?.q === k) hop(G); if(G.ct?.by === k){ hop(G); park(G); } if(G.fly?.[k]) rise(G, k); }
+function jump(G, n){ const c = G.ct; if(c) for(const k of ['t', 'qt', 'qe']) c[k] += n; if(G.hk) for(const k of ['t0', 't1', 't2', 'cd', 'nb']) G.hk[k] += n; for(const q in G.fly) for(const i of [4, 5, 6]) G.fly[q][i] += n; }
+// 舊的存檔沒有推車：補上，停在原位
+function fix(G){ const obj = o => !!o && typeof o === 'object' && !Array.isArray(o), c = G.ct; if(!obj(c) || !['x', 'y', 'a', 't', 'qt', 'qe', 'tp'].every(k => Number.isFinite(c[k])) || c.by && !KEYS.includes(c.by) || c.q && !WHO.includes(c.q)) G.ct = home(G.t); if(!obj(G.fly) || !Object.entries(G.fly).every(([q, f]) => WHO.includes(q) && Array.isArray(f) && f.length === 12 && (f[7] === -1 || CRATES[f[7]]))) G.fly = {}; const h = G.hk; if(!obj(h) || !['x', 'y', 't0', 't1', 't2', 'n', 'k', 'cd', 'nb'].every(k => Number.isFinite(h[k])) || h.by && (!KEYS.includes(h.by) || !CRATES[h.n]) || h.q && !WHO.includes(h.q)) G.hk = rest(G.t, G.t + 60); }
+return {make, on, away, cart, ahead, mouth, land, canPush, canRide, apply, tick, clear:clear_, left, hookNo, hookAt, sky, COOL, KICKS, RANGE, WARN, jump, fix, taken, path, RIDE, KICK, WALK, TOP, LOW, FAR, SLIP};
+};

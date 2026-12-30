@@ -162,6 +162,32 @@ label{display:grid;gap:2px;font-weight:900}label input{width:100%;height:28px;ac
 @media(max-height:480px){.bk .bk-c .man{grid-template-columns:14px 1fr auto;min-height:0;padding:1px 10px 2px 8px;gap:0 8px;font-size:13px;line-height:1.25}.bk-c .man i{width:13px;height:17px}.bk .bk-c .man span{grid-column:3}.bk-c .man .at{font-size:12px}.bk-c .man+.man{margin-top:-7px}}
 /* 手機橫放：塞人的時候訊息放最上面中間，不蓋住箱子裡的人 */
 @media(max-height:480px) and (min-width:700px){.touchy.boxing #say{top:9px!important;max-width:calc(100% - 440px);padding:4px 14px;font-size:15px}}
+/* ---------- 手機和平板：隊友說的話 ----------
+   畫面中間到下面是人（對準的、抓在手上的、被漁網蓋住的），所以長訊息一律放在任務卡下面，不放中間。
+   --gb 任務卡的下緣、--hb 訊息的下緣、--tb 訊息和提示的下緣，由 talk.js 量 */
+@media(pointer:coarse){
+body.touchy:not(:has(#pop:not([hidden]))):not(#_) #heard{top:calc(var(--gb,170px) + 6px);bottom:auto;left:12px;transform:none;max-width:min(420px,calc(50% - 72px));font-size:14px;line-height:1.4;padding:7px 12px}
+body.touchy:not(:has(#pop:not([hidden]))):has(#heard:not([hidden])):not(#_) #say{left:calc(50% - 56px);transform:none;max-width:calc(50% - 90px);white-space:normal;text-align:left}
+}
+@media(pointer:coarse) and (max-width:699px) and (min-height:481px){
+body.touchy:not(:has(#pop:not([hidden]))):not(#_) #heard{max-width:calc(100% - 24px)}
+body.touchy:not(:has(#pop:not([hidden]))):has(#heard:not([hidden])):not(#_) #say{left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);text-align:center;top:calc(var(--hb,300px) + 6px)}
+body.touchy.grabbing:not(:has(#pop:not([hidden]))):not(#_) #tip{top:calc(var(--hb,180px) + 6px);bottom:auto}
+body.touchy.grabbing:not(:has(#pop:not([hidden]))):not(#_) #say{top:calc(var(--tb,240px) + 6px)}
+}
+@media(pointer:coarse) and (max-height:480px){
+body.touchy:not(:has(#pop:not([hidden]))):not(#_) #heard{max-width:min(350px,calc(50% - 64px));font-size:13.5px;line-height:1.35;padding:6px 10px;display:block}
+body.touchy:not(:has(#pop:not([hidden]))):not(#_) #heard[hidden]{display:none}
+body.touchy:not(#_) #heard b{margin-right:7px}
+body.touchy.grabbing:not(:has(#pop:not([hidden]))):not(#_) #tip{left:158px;transform:none;bottom:14px;max-width:calc(58% - 166px);white-space:pre-line}
+}
+/* 很小的手機橫拿（例如 667 x 375）：直拿的位置會套錯，這裡放回橫拿的位置 */
+@media(pointer:coarse) and (max-height:480px) and (max-width:760px){
+body.touchy.solo:not(#_) #goal{top:58px;max-width:min(330px,calc(50% - 8px))}
+body.touchy:not(.grabbing):not(#_) #tip{bottom:16%}
+body.touchy:not(:has(#pop:not([hidden]))):not(#_) #say{top:132px;bottom:auto}
+body.touchy:not(:has(#pop:not([hidden]))):has(#heard:not([hidden])):not(#_) #say{left:calc(50% - 48px);max-width:calc(50% - 150px)}
+}
 </style>
 </head>
 <body>
@@ -195,7 +221,7 @@ label{display:grid;gap:2px;font-weight:900}label input{width:100%;height:28px;ac
 <script src="cast/cast.js"></script>
 <script src="cast/repaint.js"></script>
 <script src="act/swing.js"></script><script src="act/crew.js"></script>
-<script src="live.js"></script><script src="items.js"></script><script src="lively.js"></script><script src="gadgets.js"></script><script src="hold.js"></script><script src="solo.js"></script><script src="rules.js"></script><script src="../multi/punch.js"></script>
+<script src="../multi/fun/talk.js"></script><script src="live.js"></script><script src="items.js"></script><script src="lively.js"></script><script src="gadgets.js"></script><script src="hold.js"></script><script src="solo.js"></script><script src="rules.js"></script><script src="../multi/punch.js"></script>
 <script src="mp.js"></script>
 <script>
 {

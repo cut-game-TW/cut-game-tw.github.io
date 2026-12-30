@@ -1,0 +1,30 @@
+/* 抓在手上：單人和多人第一關共用的按鈕、提示、聲音。規則在 live.js，畫面在 lively.js
+   H 要給：G()、role()、now()、playing() 現在能不能動手、posOf、LIVE、V、t、called(誰) 叫什麼、act(指令, 誰)、say、coarse、go() 「按 E」那幾個字、el、me、near3、push() 伸手、nm(角色) 名字、shut() 關掉開著的視窗、busy() 有沒有視窗開著
+   隊友也抓得到。自己被抓或被塞的時候：鏡頭轉到外面看自己，任何鍵都是掙扎 */
+self.makeHold = H => {
+const {LIVE, V, t, coarse, el, me, posOf} = H, KEYS = ['t', 'i', 'c'], NPC = [...KEYS, 's0', 's1', 's2', 's3', 's4', ...Array.from({length:9}, (_, i) => 'w' + i)];
+let sent = -9, had = null, letAt = -9, was = {}, wig = 0, eyeOn = null; const clock = () => performance.now()/1000, mine = () => H.G()?.dr?.[H.role()];
+// 前面哪一位抓得到：看準星離誰最近
+function pick(){ const G = H.G(); if(!G || !H.playing() || G.stuf[H.role()] || G.slip[H.role()]) return ''; let best = '', low = .62; for(const q of NPC){ if(!LIVE.canHold(G, H.role(), q, posOf, H.now())) continue; const p = posOf(q), a = Swing.angle(me, p.x, p.y); if(a < low){ low = a; best = q; } } return best; }
+function grip(){ if(mine() || clock() - sent < .5) return null; const q = pick(); return q ? {q, label:t(coarse ? 'can.holdT' : 'can.hold', {x:H.called(q)}), f(){ sent = clock(); H.push(); H.act('hold', q); }} : null; }
+// 手上有人的時候，大按鈕（E）只做兩件事：空箱在旁邊就塞進去，不然就放開
+function carry(){ const d = mine(), G = H.G(); if(!d || !H.playing()) return null; const x = H.called(d[0]), n = Math.max(1, Math.ceil(d[2] - H.now())); const k = LIVE.caseBy(G, posOf(H.role())); if(k >= 0) return [H.go() + t('can.stuff', {x}), () => { if(clock() - letAt < .5) return; letAt = clock(); eyeOn = {k, t:0, from:me.pitch}; H.act('stuff', d[0]); }, '', 'stuff']; return [t('hold.tip', {n}), () => { if(clock() - sent < .7 || clock() - letAt < .5) return; letAt = clock(); H.act('let', d[0]); }, '', 'let']; }
+const wait = q => { const G = H.G(), n = Math.ceil((G?.im[q] || 0) - H.now()); return n > 0 ? t('npc.wait', {n:Math.min(n, LIVE.SAFE)}) : ''; };
+const btn = el('button', 'gripB', t('act.hold')); btn.type = 'button'; btn.hidden = true; btn.onclick = () => grip()?.f(); document.body.append(btn);
+function tick(dt, idle){ const G = H.G(); if(!G) return void (btn.hidden = true); const now = {}; for(const k in G.dr){ now[k] = G.dr[k][0]; if(was[k] !== now[k]){ sound('act_wig', k, 1); if(!now[k][1]) sound('act_mmph_' + now[k], k, 1); } } for(const k in was) if(!now[k]){ if(k === H.role()){ const q = was[k]; if(G.stuf[q]) H.say(t('box.did', {x:H.called(q)})); else if(clock() - letAt > 1.5 && H.playing()){ H.say(t('hold.free', {x:H.called(q)})); sound('act_pop', k, .7); } } } was = now;
+  // 塞的時候視線跟著轉向箱子，才看得到人飛進去
+  if(eyeOn){ const o = eyeOn, [, , , x, y] = H.SPOTS[o.k], d = Math.hypot(x - me.x, y - me.y), a = Math.atan2(-(x - me.x), y - me.y) - me.yaw, e = 1 - Math.exp(-9*dt); o.t += dt; if(o.set !== undefined && Math.abs(me.pitch - o.set) > .002 || o.t > 1.9) eyeOn = null; else { if(o.t < .5) me.yaw += Math.atan2(Math.sin(a), Math.cos(a))*e; const to = o.t < 1.3 ? Math.max(-.85, -Math.atan2(1.05 - (H.V.cases.get(o.k)?.z || 0), d)) : o.from; me.pitch += (to - me.pitch)*e; o.set = me.pitch; } }   // 看完再抬回來。玩家自己轉頭就不管了
+  document.body.classList.toggle('grabbing', !!mine()); document.body.classList.toggle('boxing', outing() || clock() - letAt < 3.4); if((wig -= dt) < 0){ wig = 1; for(const k in now){ sound('act_wig', k, .45); if(!now[k][1] && Math.random() < .5) sound('act_mmph_' + now[k], k, .8); } } const show = coarse && !idle && !!grip(); if(btn.hidden === show) btn.hidden = !show; trap(dt); }
+function sound(id, k, vol){ const p = posOf(k), far = k === H.role() ? {vol:1} : p && H.near3(p.x, p.y, p.z); if(far) SFX.play(id, 0, {...far, vol:(far.vol ?? 1)*vol}); }
+
+/* ---------- 自己被抓、被塞 ---------- */
+let kicks = 0, kickAt = 0, byWas = '', cam0 = null; const boxed = () => !!H.G()?.stuf[H.role()], by = () => { const G = H.G(); return G?.dr && LIVE.holder(G, H.role()) || ''; }, stuck = () => boxed() || !!by(), outing = () => stuck() || !!V.out[H.role()] && V.out[H.role()].t < V.OUT;
+const bar = el('div', 'boxbar', el('b', '', ''), el('div', 'boxm', el('i', '')), el('span', '', t(coarse ? 'mash.tap' : 'mash.key'))); bar.hidden = true; document.body.append(bar);
+function mash(){ if(!stuck()) return; kicks++; const o = boxed() && V.cases.get(H.G().stuf[H.role()][0]); if(o) o.hit = Math.min(1.5, o.hit + .5); SFX.play('act_wig', 0, {vol:.8}); }
+function trap(dt){ const G = H.G(), r = H.role(), s = G.stuf[r], h = by(); bar.hidden = !(s || h) || !!H.busy(); if(h && !byWas){ kicks = 0; H.shut(); } if(!h && byWas && !s && G.phase === 'play' && !H.flying?.()){ Object.assign(me, {vx:0, vy:0, vz:0, kx:0, ky:0, ground:true, pitch:0}); H.say(t('hold.out', {n:LIVE.SAFE})); SFX.play('act_pop', 0, {vol:.6}); } if(!h && !s){ byWas = ''; kicks = 0; cam0 = null; return; } byWas = h;
+  if(s){ const [x, y] = V.stand(s[0]); Object.assign(me, {x, y, z:0}); } else { const a = LIVE.away(G, r); if(a){ const e = Math.hypot(a[0] - me.x, a[1] - me.y) > 3 ? 1 : 1 - Math.exp(-15*dt); me.x += (a[0] - me.x)*e; me.y += (a[1] - me.y)*e; me.z = a[3] || 0; } } Object.assign(me, {vx:0, vy:0, vz:0, go:0, kx:0, ky:0, ground:true});
+  const end = s ? s[2] : G.dr[h][2], left = Math.max(0, end - H.now() - kicks*(s ? LIVE.KICK : LIVE.PULL)); bar.firstChild.textContent = t(s ? 'box.by' : 'hold.by', {x:H.nm(s ? s[1] : h)}); bar.children[1].firstChild.style.width = Math.min(100, left/(s ? LIVE.STUFF : LIVE.MATE)*100) + '%'; if(kicks && performance.now() - kickAt > 220){ kickAt = performance.now(); H.act('wig', kicks); kicks = 0; } }
+// 被抓的時候從旁邊看兩個人；被塞的時候看箱子。own 是自己的模型
+function view(cam, own, dt){ if(!outing()) return false; const G = H.G(), r = H.role(), h = !boxed() && by(); if(h) V.pair(cam, posOf(h), me, dt); else V.look(cam, G.stuf[r]?.[0] ?? V.out[r].k); if(own){ own.g.visible = true; own.g.position.copy(V.at3(me)); own.p.move(0); own.p.update(dt); own.tag.visible = false; if(!V.warp(r, own.g, own.p)) own.g.visible = false; } return true; }
+return {hush(){ letAt = clock(); }, grip, carry, tick, wait, mine, stuck, outing, mash, view, boxed, by, reset(){ was = {}; sent = letAt = -9; byWas = ''; kicks = 0; }};
+};
