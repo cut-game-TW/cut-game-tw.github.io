@@ -440,7 +440,7 @@ Promise.all([texts, glb('map.glb'), fetch('map.json').then(r => r.json()), docum
 }).catch(e => { $('enter').textContent = TX ? tx('ui.fail') : '載入失敗，請重新整理'; console.error(e); });
 setMode('map'); size();
 const API = {face, castOk:() => !!castKit, T, scene, cam, renderer, hand, swing, use, me, keys, orb, ZONES, MECH, heads, tick, draw, move, walkFrom, toMap, pause, setMode, tipText, zoneAt, CODE, blink, solids:() => SOLID, state:() => ({mode, menu, left, kept})};
-let last = 0, slow = 0; if(!self.MAP_TEST) (function loop(t){ const dt = Math.min(.05, (t - last)/1000 || 0); last = t; tick(dt); slow = mode === 'walk' && !menu && dt > .03 ? slow + dt : Math.max(0, slow - dt); if(slow > 2 && ratio > .8){ ratio = Math.max(.75, ratio*.8); slow = 0; size(); } draw(); requestAnimationFrame(loop); })(0);
+let last = 0, slow = 0; if(!self.MAP_TEST) (function loop(t){ requestAnimationFrame(loop); const dt = Math.min(.05, (t - last)/1000 || 0); last = t; tick(dt); slow = mode === 'walk' && !menu && dt > .03 ? slow + dt : Math.max(0, slow - dt); if(slow > 2 && ratio > .8){ ratio = Math.max(.75, ratio*.8); slow = 0; size(); } draw(); })(0);
 }
 </script>
 </body>
