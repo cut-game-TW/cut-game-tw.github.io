@@ -99,6 +99,8 @@ select,.ask input{height:50px;width:100%;border:2px solid var(--ink);border-radi
 #talk button{min-height:48px;background:var(--paper);box-shadow:0 0 0 2px var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}#talk button.on{background:#3f9a5b;color:#fff}#talk button.no{background:#ecdfbd}
 .touchy #talk{bottom:168px}.touchy.popped #talk{bottom:10px}
 @media(orientation:landscape){.touchy.popped #talk{flex-direction:column;align-items:start}.touchy.popped #talk button{width:118px;padding:6px 8px}}
+/* 平板：圓盤往中間移了（關卡裡的 #stick），說話按鈕放在它上面 */
+@media(min-width:700px) and (min-height:600px){.touchy:not(.popped):not(.booked) #talk{left:clamp(56px,9vw,120px);bottom:calc(clamp(96px,15vh,170px) + 156px)}}
 /* 手冊打開時縮成一排，只留正在說話的人，不蓋到書 */
 .booked #talk .men{display:flex}.booked #talk .men span:not(.on){display:none}.booked #talk{align-items:center}.touchy.booked #talk{flex-direction:row;align-items:center}
 @media(orientation:landscape){.touchy.booked #talk{left:10px;bottom:12px}.touchy.booked #talk button{min-height:38px;padding:4px 8px}}
