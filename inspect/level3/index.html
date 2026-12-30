@@ -64,6 +64,9 @@ label{display:grid;gap:2px;font-weight:900}label input{width:100%;height:28px;ac
 body:has(#roles:not([hidden])) #zone{top:12px}body:has(#pop:not([hidden])) #say{top:8px}
 @media(max-height:480px){#say{top:10px;padding:8px 16px}#pop{padding:8px}#popBox{padding:12px 18px}#popT{font-size:21px;margin-bottom:6px}#popB{margin-top:8px;min-height:36px;padding:2px}#popM{min-height:26px;margin:4px 0 -3px}#popG button{min-height:36px;padding:2px;margin-top:8px}.pickers{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){#roles{top:110px}#goal{top:158px}#say{top:31%}#tip{bottom:172px}}
+/* 平板：圓盤和按鈕往中間、往上移，大拇指不用貼著邊。手機維持原位。大廳的說話按鈕（menu.css）跟著同一組數字 */
+#bE{width:92px;height:92px;font-size:18px;line-height:1.2;white-space:normal}#bE.long{font-size:15.5px}#bE.grab{background:#c8321d;color:#fff}#bE.idle{background:var(--paper);opacity:.85}
+@media(min-width:700px) and (min-height:600px){.touch{--x:clamp(56px,9vw,120px);--y:clamp(96px,15vh,170px)}#stick{left:var(--x);bottom:var(--y);width:140px;height:140px}#bE{right:var(--x);bottom:calc(var(--y) + 82px);width:112px;height:112px;font-size:21px}#bE.long{font-size:18px}#bJ{right:calc(var(--x) + 14px);bottom:calc(var(--y) - 14px);width:84px;height:84px}.touchy #heard,.touchy.solo #heard{bottom:calc(clamp(96px,15vh,170px) + 212px);max-width:min(620px,calc(100% - 48px))}.touchy #tip,.touchy.solo #tip{bottom:clamp(96px,15vh,170px);max-width:calc(100% - 2*(clamp(56px,9vw,120px) + 156px));white-space:normal;width:max-content;text-align:center;border-radius:18px}}
 .note4{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;padding:6px 2px;border-bottom:1px solid rgba(23,38,63,.2);line-height:1.5}.note4 small{color:#5d6472;white-space:nowrap;min-width:104px}.note4 small:empty{display:none}.note4 small:empty+span{grid-column:1/3}
 .bagart svg{display:block;width:100%;max-height:230px;margin-bottom:10px}#popH .riddle{background:#fff;border:3px double var(--ink);border-radius:8px;padding:10px 14px;margin-bottom:12px;font-weight:900}#popH .needH{display:block;font-size:20px;color:#b8321f}.got{color:#b8321f}
 @keyframes beam{to{transform:translateX(204px)}}.beam{animation:beam 1s ease-in-out infinite alternate}@media(prefers-reduced-motion:reduce){.beam{animation:none}}
@@ -107,7 +110,7 @@ body:has(#roles:not([hidden])) #zone{top:12px}body:has(#pop:not([hidden])) #say{
 @media(pointer:coarse) and (orientation:portrait){.mp #pop{padding-bottom:78px}.mp #pop>*{max-height:calc(100dvh - 96px)}.mp #tip{bottom:246px}}
 @media(pointer:coarse) and (orientation:landscape){.mp #pop{padding-left:142px}.mp #pop:has(>.bk:not([hidden])){padding-left:12px}}
 /* 手機橫拿：時間放到手冊下面，不擋分頁和標題；隊友的消息分行，不躲到按鈕後面 */
-@media(max-height:480px){.mp:has(>#pop:not([hidden])>.bk:not([hidden]))>:is(#radio,#game){top:auto!important;bottom:8px;align-items:flex-end}.mp:not(:has(>#pop:not([hidden]))) #say{left:calc(50% - 62px);max-width:calc(100% - 340px);white-space:normal}body.mp:has(#pop.side:not([hidden])) #say{left:142px;transform:none;max-width:calc(50% - 160px)}}
+@media(max-height:480px){.mp:has(>#pop:not([hidden])>.bk:not([hidden]))>:is(#radio,#game){top:auto!important;bottom:8px;align-items:flex-end}.mp:not(:has(>#pop:not([hidden]))) #say{left:calc(50% - 50px);max-width:calc(100% - 400px);white-space:normal}body.mp:has(#pop.side:not([hidden])) #say{left:142px;transform:none;max-width:calc(50% - 160px)}}
 @media(pointer:coarse) and (orientation:portrait){.mp:has(>#pop:not([hidden])>.bk:not([hidden]))>:is(#radio,#game){top:auto!important;bottom:20px}}
 /* 隊友要抓人、指認內鬼、結算：就算開著暫停選單也要看得到，不然來不及回答 */
 .mp>#pop:not([hidden]):has(>#mpBox:is(.mp-vote,.mp-acc,.mp-end):not([hidden])){z-index:6}
@@ -289,7 +292,7 @@ let soloLeft = false; function toMap(){ if(SL?.mp) return; if(SL && SL.on()){ SL
 function label(){ if(ready){ $('solo').disabled = false; $('solo').textContent = tx(SL.load() ? 'ui.soloGo' : 'ui.solo'); } if(ready) $('enter').textContent = kept ? tx('ui.resume') : picked ? tx('ui.into', {x:CARS[picked][0]}) : tx('ui.tail'); }
 $('enter').onclick = () => { if(kept){ const d = kept; kept = null; walkFrom(d.x, d.y, d.z, d.yaw); } else walkCar(picked); };
 $('go').onclick = () => pause(false); $('toMap').onclick = $('bM').onclick = toMap; $('bP').onclick = () => pause(true); $('save').onclick = () => { soloLeft = SL.on(); if(soloLeft){ const ok = SL.save(); SL.leave(); left = ok ? 'saved' : 'failed'; pause(true); return; } left = store() ? 'saved' : 'failed'; pause(true); }; $('quit').onclick = () => { if(SL.mp) return; if(SL.on()){ SL.forget(); SL.leave(); left = 'quit'; pause(true); return; } left = 'quit'; kept = null; try { localStorage.removeItem(SAVE); } catch {} pause(true); };
-if(coarse){ $('bT').textContent = tx('ui.tunnelT'); $('bM').textContent = tx('ui.mapT'); $('bP').textContent = tx('ui.pauseT'); }
+if(coarse){ document.body.classList.add('touchy'); $('bT').textContent = tx('ui.tunnelT'); $('bM').textContent = tx('ui.mapT'); $('bP').textContent = tx('ui.pauseT'); }
 $('keys').innerHTML = (coarse ? text.ui.keysTouch : text.ui.keys).map(([k, t]) => `<dt>${k}</dt><dd>${t}</dd>`).join('');
 try { sens = +localStorage.getItem(SAVE + '.sens') || 1; } catch {} $('sens').value = sens; $('sens').oninput = e => { sens = +e.target.value; try { localStorage.setItem(SAVE + '.sens', sens); } catch {} };
 
