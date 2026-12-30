@@ -793,5 +793,66 @@
 "kind": "fx",
 "len": 0.75,
 "pack": "ui"
+},
+"dk_slam": {
+"kind": "fx",
+"len": 1.0354,
+"pack": "dock"
+},
+"dk_knock": {
+"kind": "fx",
+"len": 0.5797,
+"pack": "dock"
+},
+"it_gull": {
+"kind": "fx",
+"len": 2.9213,
+"pack": "ui"
+},
+"it_net": {
+"kind": "fx",
+"len": 0.9229,
+"pack": "ui"
+},
+"it_snore": {
+"kind": "fx",
+"len": 1.8269,
+"pack": "ui"
+},
+"it_brake": {
+"kind": "fx",
+"len": 3.1198,
+"pack": "train"
+},
+"dk_roll": {
+"kind": "fx",
+"len": 2.0,
+"loop": 0.15,
+"pack": "dock"
+},
+"dk_ram": {
+"kind": "fx",
+"len": 0.8381,
+"pack": "dock"
+},
+"dk_skid": {
+"kind": "fx",
+"len": 0.8811,
+"pack": "dock"
+},
+"dk_fly": {
+"kind": "fx",
+"len": 0.8813,
+"pack": "dock"
+},
+"dk_flop": {
+"kind": "fx",
+"len": 0.7659,
+"pack": "dock"
+},
+"dk_tip": {
+"kind": "fx",
+"len": 1.543,
+"pack": "dock"
 }
 }

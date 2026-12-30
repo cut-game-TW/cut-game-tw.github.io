@@ -3,15 +3,17 @@
    k 是角色：t 翻譯官、i 安檢員、c 監控員、x 海關支援（系統）。技能永遠不外借
    三個人都能：走路、打開東西、看旅客的行李箱、抄時刻表、看牆上的記號、打人、抓人 */
 self.makeRules = A => {
-const {GEN, SPOTS, CAN, TRAV, RACK, decoys} = A, V = 31, LIMIT = 2100, C = makeCourt({GEN, LIMIT}), {KEYS, note, bot, once} = C;
+const {GEN, SPOTS, CAN, TRAV, RACK, decoys} = A, V = 32, LIMIT = 2100, C = makeCourt({GEN, LIMIT}), {KEYS, note, bot, once} = C;
 const WAIT = 20, EMPTY = 10, SCAN = 3, TAKE = 90, CYCLE = 80, DARK = 25, FIRST = 30;   // 按錯停幾秒、打開空的等幾秒、掃描幾秒、卡多久能請海關支援、過山洞多久一輪、暗幾秒、接好第二盤後幾秒第一次進山洞
 const BIT = {t:1, i:2, c:4}, SHAPE = 8, full = w => !w.includes(-1);
+// 道具和緊急煞車：ride.js 和 ../multi/fun/things.js。道具只藏在沒有密封盒的東西裡，旅客的行李和座位上方的行李都沒有
+const F = makeRide({n:SPOTS.length, sight:A.sight, pack:'pbshwclpshpb', can:(G, k, s) => G.op[k].includes(s) && !(s in G.box), spots:G => CAN.filter(s => !(s in G.box))});
 /* 出題。w 兩個電路盤；tk 票 [站, 時間]、late 晚幾分、fakes 假票；tun 記號 [左, 右] 四節、book 記號變數字、side 哪邊是真的
    prize 兩張假票的行李：slip 寄物單、more 多一次複查。box 密封盒 {地方:-1 保險絲 或第幾種假東西} */
 function make(seats){ const w = [GEN.makeWire(4, 0), GEN.makeWire(4, 1)].map(({lamps, to, rules}) => ({lamps, to, rules})), t = GEN.makeTickets(), u = GEN.makeTunnel(), b = GEN.makeBoxes(SPOTS, CAN, decoys), box = {}, each = f => ({t:f(), i:f(), c:f()}); for(const k in b.box) box[k] = b.box[k] === 'fuse' ? -1 : b.box[k];
-  return {v:V, ...C.start(seats), sn:'w0', w, tk:{late:t.late, tickets:t.tickets.map(q => [q.station, q.time]), fakes:t.fakes}, tun:{book:u.book, side:u.side === '左' ? 0 : 1, marks:u.marks.map(m => [m['左'], m['右']])}, prize:C.mix(['slip', 'more']), box, hide:b.fuse,
+  return F.make({v:V, ...C.start(seats), sn:'w0', w, tk:{late:t.late, tickets:t.tickets.map(q => [q.station, q.time]), fakes:t.fakes}, tun:{book:u.book, side:u.side === '左' ? 0 : 1, marks:u.marks.map(m => [m['左'], m['右']])}, prize:C.mix(['slip', 'more']), box, hide:b.fuse,
     power:[1, 0], test:-1, fuse:0, wire:[[-1, -1, -1, -1], [-1, -1, -1, -1]], wired:0, tix:[], rack:[], slip:0, rd:0, tb:0, lam:[0, 0, 0, 0], sh:0, wait:{w:0, bag:0, safe:0}, bad:{w:0, safe:0, t:0, i:0, c:0},
-    op:each(() => []), mess:each(() => 0), miss:each(() => 0), need:{}, sc:[], scan:null, met:[0, 0, 0, 0, 0], did:{}, jobs:[], ip:[-69, 0], tt:CYCLE - FIRST}; }
+    op:each(() => []), mess:each(() => 0), miss:each(() => 0), need:{}, sc:[], scan:null, met:[0, 0, 0, 0, 0], did:{}, jobs:[], ip:[-69, 0], tt:CYCLE - FIRST}); }
 const step = G => !G.a1 ? 'w0' : !G.fuse ? G.slip ? 'fz' : 'tk' : !G.a2 ? 'w1' : !G.it ? 'it' : 'who', codeOf = G => G.tun.marks.map(m => G.tun.book[m[G.tun.side]]), night = (G, tt = G.tt) => !!G.a2 && tt % CYCLE >= CYCLE - DARK;
 const live = (G, n) => n ? G.test >= 0 : !!G.power[0], ready = (G, n) => !G['a' + (n + 1)] && (n ? G.a1 && G.fuse === 2 : true);   // 有電嗎、這一盤現在能不能接
 // 看得懂的證據：站名（翻譯官、電腦或支援）和晚點（監控員、電腦或支援）都有了，列車長才准開座位的行李
@@ -34,7 +36,7 @@ function safe(G, k, a){ if(G.it || !G.a2 || G.wait.safe > G.t || !Array.isArray(
 function shade(G, k){ if(!G.it || G.sh) return; G.sh = 1; G.met = G.met.map(m => m | SHAPE); note(G, k, 'shade', {h:G.c.people.map(p => p[2])}); }
 
 const four = (a, n) => Array.isArray(a) && a.length === 4 && a.every(p => Number.isInteger(p) && p >= 0 && p < n), int = (x, n) => Number.isInteger(x) && x >= 0 && x < n;
-function apply(G, k, q){ if(C.apply(G, k, q)) return; const [c, x, y, z] = q;
+function apply(G, k, q){ if(F.apply(G, k, q)) return; const t0 = G.t, did = C.apply(G, k, q); if(G.t !== t0) F.jump(G, G.t - t0); if(did) return; const [c, x, y, z] = q;
   if(c === 'open') open(G, k, x);
   else if(c === 'read' && k === 't') G.rd = 1;                                  // 翻譯官看了書桌上的三本書
   else if(c === 'slip' && k === 't' && G.slip) G.did.wslip = 1;
@@ -77,10 +79,12 @@ function robot(G, k){ const say = key => { if(!G.did[key]){ G.did[key] = 1; note
   if(k === 'c') monitor(G, say); if(k === 'i') inspector(G); C.botPost(G, k); }
 
 /* 每 0.1 秒左右叫一次。有重要的改變就回傳 true，房主馬上送給大家 */
-const mark = G => JSON.stringify([G.sn, G.ln, G.phase, G.ask, G.acc, G.board.length, G.jobs, G.sc.length, G.scan, G.power, G.test, G.wire]);
-function tick(G, dt){ if(G.phase === 'end') return false; const was = mark(G); G.t += dt; if(G.phase === 'acc') C.accTick(G); else if(G.t >= LIMIT) C.end(G, 'time');
-  else { if(G.a2) G.tt = (G.tt + dt) % CYCLE; for(const k of G.bots) robot(G, k); if(G.scan && G.t >= G.scan[1]){ const s = G.scan[0]; G.scan = null; reveal(G, 'i', s); } C.askTick(G); if(G.phase === 'play'){ const s = step(G); if(s !== G.sn){ G.sn = s; G.st = G.t; } } } return was !== mark(G); }
+const mark = G => JSON.stringify([G.sn, G.ln, G.phase, G.ask, G.acc, G.board.length, G.jobs, G.sc.length, G.scan, G.power, G.test, G.wire, G.slip, G.fx, G.inv, G.fl.length, G.us.length, G.brk]);
+function tick(G, dt){ if(G.phase === 'end') return false; const was = mark(G); G.t += dt; F.tick(G, dt); if(G.phase === 'acc') C.accTick(G); else if(G.t >= LIMIT) C.end(G, 'time');
+  else { if(G.a2) G.tt = (G.tt + dt) % CYCLE; for(const k of G.bots) if(F.pace(G, k)) robot(G, k); if(G.scan && G.t >= G.scan[1]){ const s = G.scan[0]; G.scan = null; reveal(G, 'i', s); } C.askTick(G); if(G.phase === 'play'){ const s = step(G); if(s !== G.sn){ G.sn = s; G.st = G.t; } } } return was !== mark(G); }
 function left(G, k){ if(!C.left(G, k)) return; if(k === 'i') for(const s in G.need) if(G.need[s][2]) job(G, {spot:+s}); }
-const blame = G => C.blame(G, [...KEYS.map(k => ({key:'miss', who:[k], sec:G.miss[k]*EMPTY, n:G.miss[k]})), ...KEYS.map(k => ({key:'rack', who:[k], sec:G.bad[k]*WAIT, n:G.bad[k]})), {key:'short', who:['t', 'i'], sec:G.bad.w*WAIT, n:G.bad.w}, {key:'safe', who:KEYS, sec:G.bad.safe*WAIT, n:G.bad.safe}]);
-return {...C, V, LEVEL:3, make, tick, apply, left, step, helps, goal, blame, night, live, ready, proof, knows, codeOf, time:G => Math.max(0, LIMIT - G.t), LIMIT, WAIT, EMPTY, SCAN, TAKE, CYCLE, DARK, SHAPE, BIT};
+// 12 月 30 日以前的存檔沒有道具：補上就能接著玩
+const fix = G => { if(G.v === 31) G.v = V; if(G.v !== V) return null; return F.fix(G); };
+const blame = G => ({joker:F.TH.joker(G), ...C.blame(G, [...KEYS.map(k => ({key:'miss', who:[k], sec:G.miss[k]*EMPTY, n:G.miss[k]})), ...KEYS.map(k => ({key:'rack', who:[k], sec:G.bad[k]*WAIT, n:G.bad[k]})), {key:'short', who:['t', 'i'], sec:G.bad.w*WAIT, n:G.bad.w}, {key:'safe', who:KEYS, sec:G.bad.safe*WAIT, n:G.bad.safe}])});
+return {...C, V, LEVEL:3, F, fix, make, tick, apply, left, step, helps, goal, blame, night, live, ready, proof, knows, codeOf, time:G => Math.max(0, LIMIT - G.t), LIMIT, WAIT, EMPTY, SCAN, TAKE, CYCLE, DARK, SHAPE, BIT};
 };

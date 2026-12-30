@@ -3,13 +3,15 @@
    k 是角色：t 翻譯官、i 安檢員、c 監控員、x 海關支援（系統）。技能永遠不外借
    三個人都能：走路、打開東西、看工具箱外面、看空櫃重、打開四個秤的貨櫃、打人、抓人 */
 self.makeRules = A => {
-const {GEN, SPOTS, CAN, TRAV, SK, YK, ROOMS, roomOf, decoys} = A, V = 21, LIMIT = 2100, C = makeCourt({GEN, LIMIT}), {KEYS, note, bot, once} = C;
+const {GEN, SPOTS, CAN, TRAV, SK, YK, ROOMS, roomOf, decoys} = A, V = 22, LIMIT = 2100, C = makeCourt({GEN, LIMIT}), {KEYS, note, bot, once} = C;
 const WAIT = 20, EMPTY = 10, SCAN = 3, TAKE = 90, BOX3 = 3, SLIPS = 3, MOVE = 6.2;   // 按錯停幾秒、打開空的等幾秒、掃描幾秒、卡多久能請海關支援、每區幾個密封盒、一張磅單秤幾次、吊車動一步幾秒
+// 抓人、空貨櫃和道具：stuff.js 和 ../multi/fun/things.js。道具只藏在沒有密封盒的箱子裡
+const F = makeDockFun({SPOTS, nav:A.nav, sight:A.sight, solids:A.solids, pack:'bfnshwclfnbw', can:(G, k, s) => G.op[k].includes(s) && !(s in G.box), spots:G => SPOTS.map((q, s) => s).filter(s => /^(box|cargo)$/.test(SPOTS[s][1]) && !(s in G.box))});
 const BIT = {t:1, i:2, c:4}, BILL = -1, ITEM = -2, YARD = Object.fromEntries(Object.entries(YK).map(([n, k]) => [k, n])), int = (x, n) => Number.isInteger(x) && x >= 0 && x < n;
 /* 出題。sig 燈號、w 秤重、t1 信在哪個貨櫃、S 四個米白色貨櫃的位置、two 換櫃單上的三個門。box 密封盒 {地方:BILL 貨單、ITEM 違禁品，或第幾種假東西} */
 function make(seats){ const each = f => ({t:f(), i:f(), c:f()}), box = {}, room = C.one(ROOMS), bill = C.one(CAN.filter(k => roomOf(k) === room)); box[bill] = BILL; for(const r of ROOMS) for(const k of C.some(CAN.filter(k => roomOf(k) === r && k !== bill), BOX3 - (r === room ? 1 : 0))) box[k] = Math.random()*decoys | 0;
-  return {v:V, ...C.start(seats), sn:'sig', sig:GEN.signal(), w:GEN.scale(), t1:GEN.crane1(), S:[...GEN.HOME], cr:0, mv:0, two:null, box, at2:bill, letter:0, bill:0, open3:0, shd:[0, 0, 0, 0, 0], em:[0, 0, 0, 0], met:[0, 0, 0, 0, 0], tried:[], slips:[], sheet:0, tell:null,
-    wait:{flag:0, door:0, slip:0}, bad:{flag:0, t:0, i:0, c:0}, op:each(() => []), mess:each(() => 0), miss:each(() => 0), need:{}, sc:[], scan:null, did:{}, jobs:[], ip:[-34.4, -6.7]}; }
+  return F.make({v:V, ...C.start(seats), sn:'sig', sig:GEN.signal(), w:GEN.scale(), t1:GEN.crane1(), S:[...GEN.HOME], cr:0, mv:0, two:null, box, at2:bill, letter:0, bill:0, open3:0, shd:[0, 0, 0, 0, 0], em:[0, 0, 0, 0], met:[0, 0, 0, 0, 0], tried:[], slips:[], sheet:0, tell:null,
+    wait:{flag:0, door:0, slip:0}, bad:{flag:0, t:0, i:0, c:0}, op:each(() => []), mess:each(() => 0), miss:each(() => 0), need:{}, sc:[], scan:null, did:{}, jobs:[], ip:[-34.4, -6.7]}); }
 const step = G => !G.a1 ? 'sig' : !G.letter ? 'c1' : !G.bill ? 'bl' : !G.a2 ? 'sc' : !G.open3 ? 'c2' : !G.it ? 'it' : 'who', busy = (G, t = G.t) => G.cr > t, covered = (G, n, t) => G.S.includes(GEN.COVER[n]) || busy(G, t);
 const letterIn = (G, n) => !!G.a1 && !G.letter && n === G.t1, inTwo = (G, n) => !!G.two && G.two.doors.includes(n), spare = G => G.sheet >= SLIPS && G.wait.slip <= G.t ? 0 : G.sheet;   // 這張磅單用了幾次
 
@@ -32,7 +34,7 @@ function weigh(G, k, a, b){ if(!G.bill || G.a2 || a === b) return false; G.sheet
 function crack(G, k, i){ if(!G.bill || G.a2 || G.wait.door > G.t || G.tried.includes(i)) return; if(i !== G.w.bad){ G.tried.push(i); G.bad[k]++; G.wait.door = G.t + WAIT; note(G, k, 'crackno', {n:i}); return; }
   G.a2 = 1; G.two = GEN.crane2(G.S); for(const n of G.two.doors){ G.box[YK[n]] = n === G.two.hide ? ITEM : Math.random()*decoys | 0; for(const w of KEYS) G.op[w] = G.op[w].filter(s => s !== YK[n]); } note(G, k, 'found.bad', {n:i}); moved(G, k); }
 
-function apply(G, k, q){ if(C.apply(G, k, q)) return; const [c, x, y] = q, asC = k === 'c' || bot(G, 'c');
+function apply(G, k, q){ if(F.apply(G, k, q) || q[0] === 'grab' && F.S.stuck(G, 's' + q[1])) return; const t0 = G.t, did = C.apply(G, k, q); if(G.t !== t0) F.jump(G, G.t - t0); if(did) return; const [c, x, y] = q, asC = k === 'c' || bot(G, 'c');
   if(c === 'open') open(G, k, x);
   else if(c === 'lamp' && k === 'c') G.did.wlamp = 1;                            // 監控員用望遠鏡看完一整輪
   else if(c === 'chart' && k === 't') G.did.wchart = 1;                          // 翻譯官看了對照表
@@ -69,10 +71,12 @@ function robot(G, k){ for(const [key, sn, sec] of SAY[k]) if((G.sn === sn || key
   if(k === 'c' && G.tell && G.t >= G.tell.at){ const c = G.tell.code; G.tell = null; flags(G, 'c', c); } if(k === 'i') inspector(G); C.botPost(G, k); }
 
 /* 每 0.1 秒左右叫一次。有重要的改變就回傳 true，房主馬上送給大家 */
-const mark = G => JSON.stringify([G.sn, G.ln, G.phase, G.ask, G.acc, G.board.length, G.jobs, G.sc.length, G.scan, G.S, G.mv, G.slips.length, G.em, G.shd, G.tell]);
-function tick(G, dt){ if(G.phase === 'end') return false; const was = mark(G); G.t += dt; if(G.phase === 'acc') C.accTick(G); else if(G.t >= LIMIT) C.end(G, 'time');
-  else { for(const k of G.bots) robot(G, k); if(G.scan && G.t >= G.scan[1]){ const s = G.scan[0]; G.scan = null; reveal(G, 'i', s); } C.askTick(G); if(G.phase === 'play'){ const s = step(G); if(s !== G.sn){ G.sn = s; G.st = G.t; } } } return was !== mark(G); }
-function left(G, k){ if(!C.left(G, k)) return; if(k === 'i') for(const s in G.need) if(G.need[s][2]) job(G, {spot:+s}); }
-const blame = G => C.blame(G, [...KEYS.map(k => ({key:'miss', who:[k], sec:G.miss[k]*EMPTY, n:G.miss[k]})), ...KEYS.map(k => ({key:'door', who:[k], sec:G.bad[k]*WAIT, n:G.bad[k]})), {key:'flag', who:['t', 'c'], sec:G.bad.flag*WAIT, n:G.bad.flag}]);
-return {...C, V, LEVEL:2, make, tick, apply, left, step, helps, goal, blame, busy, covered, letterIn, inTwo, spare, bars, time:G => Math.max(0, LIMIT - G.t), LIMIT, WAIT, EMPTY, SCAN, TAKE, SLIPS, BIT, BILL, ITEM, YARD};
+const mark = G => JSON.stringify([G.sn, G.ln, G.phase, G.ask, G.acc, G.board.length, G.jobs, G.sc.length, G.scan, G.S, G.mv, G.slips.length, G.em, G.shd, G.tell, G.dr, G.stuf, G.ct?.by, G.ct?.q, G.ct?.t, Object.keys(G.fly || {}), G.hk?.by, G.hk?.q, G.slip, G.fx, G.inv, G.fl.length, G.us.length]);
+function tick(G, dt){ if(G.phase === 'end') return false; const was = mark(G); G.t += dt; F.tick(G, dt); if(G.phase === 'acc') C.accTick(G); else if(G.t >= LIMIT) C.end(G, 'time');
+  else { for(const k of G.bots) if(F.pace(G, k)) robot(G, k); if(G.scan && G.t >= G.scan[1]){ const s = G.scan[0]; G.scan = null; reveal(G, 'i', s); } C.askTick(G); if(G.phase === 'play'){ const s = step(G); if(s !== G.sn){ G.sn = s; G.st = G.t; } } } return was !== mark(G); }
+function left(G, k){ F.left(G, k); if(!C.left(G, k)) return; if(k === 'i') for(const s in G.need) if(G.need[s][2]) job(G, {spot:+s}); }
+const blame = G => ({joker:F.TH.joker(G), ...C.blame(G, [...KEYS.map(k => ({key:'miss', who:[k], sec:G.miss[k]*EMPTY, n:G.miss[k]})), ...KEYS.map(k => ({key:'door', who:[k], sec:G.bad[k]*WAIT, n:G.bad[k]})), {key:'flag', who:['t', 'c'], sec:G.bad.flag*WAIT, n:G.bad.flag}])});
+// 12 月 30 日以前的存檔沒有抓人和道具：補上就能接著玩
+const fix = G => { if(G.v === 21) G.v = V; if(G.v !== V) return null; return F.fix(G); };
+return {...C, V, LEVEL:2, F, fix, make, tick, apply, left, step, helps, goal, blame, busy, covered, letterIn, inTwo, spare, bars, time:G => Math.max(0, LIMIT - G.t), LIMIT, WAIT, EMPTY, SCAN, TAKE, SLIPS, BIT, BILL, ITEM, YARD};
 };
