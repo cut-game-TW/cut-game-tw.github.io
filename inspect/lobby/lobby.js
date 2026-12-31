@@ -1,6 +1,6 @@
 
 {
-/* 大廳場景：從 lobby-v1-keep/index.html 複製過來，場景、光影、動作都沒有改。只拿掉導覽列和名牌，換成選單。原檔不要動 */
+/* 大廳場景：從 lobby-v1-keep/index.html 複製過來，場景、動作都沒有改。Film.on 的時候畫面走夜晚電影感（../../film.js），不然和以前一樣。只拿掉導覽列和名牌，換成選單。原檔不要動 */
 const T = THREE, $ = id => document.getElementById(id), stage = $('stage'), still = matchMedia('(prefers-reduced-motion: reduce)');
 /* ---------- 可以點的地方：要改文字、鏡頭就改這裡 ----------
    at 看著哪一點、from 從哪個方向看、w 畫面要裝下幾公尺寬、tag 名牌的位置（x 右、y 上、z 靠近你） */
@@ -16,7 +16,7 @@ const VIEWS = [
 const renderer = new T.WebGLRenderer({antialias:true, alpha:true}); renderer.outputEncoding = T.sRGBEncoding; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); stage.prepend(renderer.domElement);
 const cv = renderer.domElement, scene = new T.Scene(), camera = new T.PerspectiveCamera(30, 1, .3, 120), ctl = new T.OrbitControls(camera, cv);
 Object.assign(ctl, {enableDamping:true, dampingFactor:.09, minPolarAngle:.25, maxPolarAngle:1.42, minAzimuthAngle:-.7, maxAzimuthAngle:1.15, minDistance:3, maxDistance:70, rotateSpeed:.7});
-const col = h => new T.Color(h).convertSRGBToLinear();
+const col = h => new T.Color(h).convertSRGBToLinear(); let film = null; if(Film.on){ scene.background = col('#0c1630'); film = Film.make({renderer, scene, cam:camera, coarse:matchMedia('(pointer: coarse)').matches, kind:'lobby'}); }
 function tex(w, h, draw, repeat){ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8; if(repeat){ t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.setScalar(1/repeat); } return t; }
 let seed = 7; const rnd = () => (seed = seed*16807 % 2147483647)/2147483647;
 
@@ -31,7 +31,7 @@ const env = (() => { const r = new T.Scene(), p = (c, k, w, h, x, y, z) => { con
   r.add(new T.Mesh(new T.BoxGeometry(20, 12, 20), new T.MeshBasicMaterial({side:T.BackSide, color:col('#8f9a94')}))); p('#fff3d8', 4, 8, 4, 5, 5, 6); p('#d9efff', 2.5, 6, 6, -9, 2, 2); const g = new T.PMREMGenerator(renderer), t = g.fromScene(r, .04).texture; g.dispose(); return t; })();
 const cache = {};
 function material(name, lm, key){ const id = name + key; if(cache[id]) return cache[id]; const o = {color:col(COLORS[name] || '#ffffff'), lightMap:lm, lightMapIntensity:2, map:PAT[name] || null};
-  return cache[id] = name === 'steel' || name === 'gold' ? new T.MeshStandardMaterial({...o, metalness:.55, roughness:.3, envMap:env, envMapIntensity:.55}) : new T.MeshBasicMaterial(o); }
+  return cache[id] = name === 'steel' || name === 'gold' ? new T.MeshStandardMaterial({...o, ...(film ? {lightMapIntensity:1.2} : {}), metalness:.55, roughness:.3, envMap:env, envMapIntensity:.55}) : new T.MeshBasicMaterial({name, ...o}); }
 const COLORS = {};
 
 /* ---------- 招牌和螢幕 ---------- */
@@ -91,7 +91,7 @@ function bytes(u){ return fetch(u).then(async r => { if(!r.ok) throw new Error(u
 Promise.all([bytes('lobby/scene.glb').then(b => new Promise((ok, no) => new T.GLTFLoader().parse(b, '', ok, no))), image('lobby/light_room.jpg'), image('lobby/light_cast.jpg'), document.fonts.load(`900 40px "Noto Sans TC"`, '海關檢查').catch(() => 0)]).then(([g, lr, lc]) => {
   g.scene.traverse(o => { if(!o.isMesh) return; const n = o.material.name; const c = o.material.color; let top = o; while(top.parent && top.parent !== g.scene) top = top.parent; const isRoom = top.name === 'room'; const m = material(n, isRoom ? lr : lc, isRoom ? 'r' : 'c'); m.color.copy(c); o.material = m; });
   for(const o of g.scene.children){ if(/_h$/.test(o.name)) heads[o.name.slice(0, -2)] = o; else if(o.name !== 'room') cast[o.name] = o; o.userData.y = o.position.y; o.userData.q = o.quaternion.clone(); }
-  scene.add(g.scene); signs(); clock(); $('load').remove(); ready = true; tags.forEach(t => t.e.hidden = false);
+  scene.add(g.scene); film?.dress(g.scene); signs(); clock(); $('load').remove(); ready = true; tags.forEach(t => t.e.hidden = false);
 }).catch(e => { $('load').textContent = '場景載入失敗，請重新整理再試一次。'; console.error(e); });
 const qy = new T.Quaternion(), eu = new T.Euler();
 function frame(dt){ if(other) return other.frame(dt);
@@ -101,7 +101,7 @@ function frame(dt){ if(other) return other.frame(dt);
     for(const id in cast){ const b = cast[id], h = heads[id], p = i++*1.7, s = Math.sin(time*2.1 + p)*.009; b.scale.set(1 - s*.5, 1 + s, 1 - s*.5); if(!h) continue; h.position.y = h.userData.y + s*(h.userData.y - b.userData.y);
       const look = id === 'p3' ? Math.sign(Math.sin(time*1.7))*Math.min(1, Math.abs(Math.sin(time*1.7))*3)*.3 : Math.sin(time*.6 + p)*.13; eu.set(id === 'd' ? Math.sin(time*7)*.05 : Math.sin(time*.9 + p)*.03, look, 0); h.quaternion.copy(h.userData.q).multiply(qy.setFromEuler(eu)); } }
   camera.updateMatrixWorld(); hang(); for(const t of tags){ v1.copy(t.p).project(camera); t.e.style.transform = `translate(${((v1.x*.5 + .5)*W).toFixed(1)}px,${((.5 - v1.y*.5)*H).toFixed(1)}px) translate(-50%,-100%)`; t.e.style.visibility = v1.z < 1 && view.id === 'all' ? 'visible' : 'hidden'; }
-  renderer.render(scene, camera);
+  film ? film.draw('walk') : renderer.render(scene, camera);
 }
 let other = null; new ResizeObserver(() => { size(); other?.size(W, H); }).observe(stage); size();
 /* 進到關卡時停下來，回大廳再繼續 */

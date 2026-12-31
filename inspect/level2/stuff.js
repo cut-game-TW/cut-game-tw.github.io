@@ -5,7 +5,7 @@
    G.stuf 關在貨櫃裡的 {誰:[哪個空貨櫃, 誰塞的, 幾秒出來, 幾秒進去, 吊起來的那一秒（0 沒有吊，負的是電腦打算幾秒吊）]}
    G.im   幾秒以前不能再被抓；G.bk 嫌犯自己走回原位 {誰:[x, y, 幾秒開始走, 每秒幾公尺]}；G.sf 誰塞過誰幾次；G.gr 電腦隊友記得是誰塞他 {誰:[誰, 幾秒報仇]}；G.nl 塞過幾次 */
 // 空貨櫃放哪裡：[中心 x, y, 門朝哪個方向（0 北、往左轉是正的）]。位置用 t/verify.js 算過：每一區都有，不擋路、不擋謎題、不壓到東西
-self.CRATES = [[23.5, -6, 0], [-20.5, -15.5, -1], [-23.5, 15.5, -1], [6.5, 17, -1], [33.5, -6, -1], [-30.5, -14, 1], [-10.5, -16, -1], [27, -15, 2], [39.5, 3, 1], [-29.5, -5, 1], [-41.5, 12.5, -1], [28.5, 17, 2]].map(([x, y, q]) => { const a = q*Math.PI/2, dx = Math.round(-Math.sin(a)), dy = Math.round(Math.cos(a)); return {x, y, a, dx, dy, door:[x + dx*1.45, y + dy*1.45], stand:[x + dx*2.45, y + dy*2.45]}; });
+self.CRATES = [[23.5, -6, 0], [-20.5, -15.75, -1], [-23.5, 15.5, -1], [6.5, 17, -1], [33.5, -6, -1], [-30.5, -14.25, 1], [-10.5, -16, -1], [27, -15, 2], [39.5, 3, 1], [-29.2, -5, 1], [-41.5, 12.5, -1], [28.5, 17, 2]].map(([x, y, q]) => { const a = q*Math.PI/2, dx = Math.round(-Math.sin(a)), dy = Math.round(Math.cos(a)); return {x, y, a, dx, dy, door:[x + dx*1.45, y + dy*1.45], stand:[x + dx*2.45, y + dy*2.45]}; });
 self.CRATE = {L:1.45, W:1.05, H:2.3, BACK:.42};   // 半長、半寬、高，後面小吊臂的柱子多佔多少
 self.crateSolids = () => CRATES.map(c => { const {L, W, H, BACK} = CRATE, b = [c.x - (c.dx ? L : W), c.x + (c.dx ? L : W), c.y - (c.dy ? L : W), c.y + (c.dy ? L : W)]; if(c.dx > 0) b[0] -= BACK; if(c.dx < 0) b[1] += BACK; if(c.dy > 0) b[2] -= BACK; if(c.dy < 0) b[3] += BACK; return [...b, 0, H]; });
 /* A：SEAT 五位嫌犯站的地方 [x, y, 面向]、nav() 找路、sight(ax, ay, bx, by) 中間有沒有牆。env.eyes(G) 每個角色現在在哪裡 [{k, x, y, z, yaw}] */
