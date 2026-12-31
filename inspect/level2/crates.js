@@ -33,6 +33,14 @@ const crates = CRATES.map((c, k) => { const root = new T.Group(), sway = new T.G
   // 左右有多少空間可以晃
   const own = crateSolids()[k]; let free = 2; for(const s of W.solids()) if(s[5] > 1.4 && !(s[0] === own[0] && s[2] === own[2])){ const [lo, hi, a, b] = c.dx ? [s[2] - c.y, s[3] - c.y, s[0] - c.x, s[1] - c.x] : [s[0] - c.x, s[1] - c.x, s[2] - c.y, s[3] - c.y]; if(b < -L || a > L) continue; free = Math.min(free, lo > 0 ? lo - WD : hi < 0 ? -hi - WD : 0); } o.room = cap((free - .06)/3.1, .035, .13);
   return o; });
+// 擋人：貨櫃本身和門都放進地圖的碰撞清單，走路、推車、被打退、電腦隊友找路都看這份清單。要在上面量完晃動空間以後才放
+for(const b of [...crateSolids(), ...crateDoors()]) if(!W.solids().some(s => b.every((v, i) => s[i] === v))) W.solids().push(b);
+/* 會動的部分只推自己：門正在甩的時候、貨櫃吊在半空搖的時候，碰到就把人往外推，前面有牆就停。o 自己的座標：f 朝門口，l 朝左右 */
+function nudge(o, mine){ if(!(o.h > .05 || o.open > .02 && o.open < .98) || mine || E.off() || me.z > 1.4) return; const {dx, dy} = o.c, rx = me.x - o.c.x, ry = me.y - o.c.y; if(rx*rx + ry*ry > 12) return; const f = rx*dx + ry*dy, l = -rx*dy + ry*dx, R = .3; let pf = 0, pl = 0;
+  const push = (cl, cf, r) => { const a = l + pl - cl, b = f + pf - cf, d = Math.hypot(a, b); if(d >= r) return; if(d < 1e-4){ pf += r; return; } pl += a/d*(r - d); pf += b/d*(r - d); };
+  if(o.h > .05 && o.h < 1.55){ const w = o.sway.rotation.y, c = Math.cos(w), s = Math.sin(w), m = Math.sin(o.swing)*(TOP - o.h), a = l - m, q = a*c - f*s, z = a*s + f*c, u = cap(q, -WD, WD), v = cap(z, -L, L + .17); push(m + u*c + v*s, -u*s + v*c, R); }
+  if(o.open > .02 && o.open < .98) for(const [h, s] of o.leaf){ const w = h.rotation.y, c = Math.cos(w), n = Math.sin(w), x0 = s*(WD - .03) - .115*n, z0 = L + .172 - .115*c, ex = -s*.98*c, ez = s*.98*n, k = cap(((l - x0)*ex + (f - z0)*ez)/.96); push(x0 + ex*k, z0 + ez*k, R + .07); }
+  if(!pf && !pl) return; const d = Math.hypot(pf, pl), k = Math.min(1, .3/d); Swing.shove(me, (pf*dx - pl*dy)*k, (pf*dy + pl*dx)*k, W.solids()); }
 const cases = new Map(crates.map(o => [o.k, o]));   // hold.js 用這個名字
 
 /* ---------- 誰在裡面 ----------
@@ -50,6 +58,7 @@ function frame(dt, G, t, posOf){ GG = G; NOW = t; for(const q of new Set([...Obj
     const k = cap(o.h/.5)*(E.calm() ? .35 : 1), u = o.t; o.swing = Math.sin(u*3.9)*o.room*k; o.sway.rotation.z = o.swing; o.sway.rotation.x = Math.sin(u*2.9 + 1)*.022*k; o.sway.rotation.y = Math.sin(u*2.1)*.16*k; o.box.rotation.z = Math.sin(u*3.9 - .9)*.055*k + (o.h < .05 ? Math.sin(u*41)*.014*o.hit : 0); o.box.position.y = -TOP + (o.h < .05 ? Math.abs(Math.sin(u*19))*.03*o.hit : 0) + Math.sin(cap(o.drop/.35)*Math.PI)*-.0; o.sway.position.y = TOP; o.box.position.y += o.h; o.rope.scale.y = Math.max(.05, TOP - H - .74 - o.h); o.shadow.material.opacity = .55*(1 - o.h*.35);
     for(const [h, l] of o.leaf) h.rotation.y = l*ease(cap(o.open))*1.5*Math.PI + (o.want ? 0 : -l*0) + (o.open ? 0 : l*.05*o.hit); o.leaf.forEach(([h]) => h.visible = mine !== o.k || o.open > .02); o.inn.visible = mine === o.k && o.open < .02; if(o.inn.visible){ o.lamp.rotation.z = -o.swing*5 + Math.sin(u*2.3)*.06; o.lamp.rotation.x = Math.sin(u*3.1)*.08 + o.hit*.12; }
     for(const l of o.loose){ if(q && !o.want){ l.vx += (-o.swing*34*l.v - l.vx*2.2)*dt + (o.hit > .9 ? (Math.random() - .5)*.5 : 0); l.x += l.vx*dt; if(Math.abs(l.x) > WD - .24 - l.r){ l.x = Math.sign(l.x)*(WD - .24 - l.r); l.vx *= -.45; } } else { l.x += (l.x0 - l.x)*Math.min(1, dt*3); l.vx = 0; } l.g.position.x = l.x; const lean = l.g.rotation.z = l.v > 1 && q ? Math.sin(-l.x*9)*.3 : 0; l.g.position.y = .175 + Math.abs(Math.sin(u*17 + l.v*9))*.05*o.hit + Math.abs(Math.sin(lean))*l.r; l.g.visible = !(q && l.z < 0 && 0); }
+    nudge(o, mine === o.k);
     // 裡面的人敲門：外面看得到「咚！」
     if(a && a.t > IN + SLAM && (o.beat -= dt) < 0){ o.beat = high ? .62 : .42 + (o.n = (o.n || 0) + 1) % 3*.16; o.hit = Math.max(o.hit, .8); E.on('knock', q, o); if(mine !== o.k) dong(o); } for(const d of o.dong){ if(d.t > .7) continue; d.t += dt; const v = d.t/.7; d.s.visible = v < 1; d.s.position.copy(o.box.localToWorld(new T.Vector3(d.x, d.y + v*.35, d.z))); const z = cap(v/.18)*(.5 + .1*Math.sin(v*30)*(1 - v))*d.k; d.s.scale.set(z, z*.625, 1); d.s.material.opacity = cap((1 - v)/.35); } }
   dizzy(dt); }

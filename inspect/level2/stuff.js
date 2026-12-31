@@ -8,6 +8,8 @@
 self.CRATES = [[23.5, -6, 0], [-20.5, -15.75, -1], [-23.5, 15.5, -1], [6.5, 17, -1], [33.5, -6, -1], [-30.5, -14.25, 1], [-10.5, -16, -1], [27, -15, 2], [39.5, 3, 1], [-29.2, -5, 1], [-41.5, 12.5, -1], [28.5, 17, 2]].map(([x, y, q]) => { const a = q*Math.PI/2, dx = Math.round(-Math.sin(a)), dy = Math.round(Math.cos(a)); return {x, y, a, dx, dy, door:[x + dx*1.45, y + dy*1.45], stand:[x + dx*2.45, y + dy*2.45]}; });
 self.CRATE = {L:1.45, W:1.05, H:2.3, BACK:.42};   // 半長、半寬、高，後面小吊臂的柱子多佔多少
 self.crateSolids = () => CRATES.map(c => { const {L, W, H, BACK} = CRATE, b = [c.x - (c.dx ? L : W), c.x + (c.dx ? L : W), c.y - (c.dy ? L : W), c.y + (c.dy ? L : W)]; if(c.dx > 0) b[0] -= BACK; if(c.dx < 0) b[1] += BACK; if(c.dy > 0) b[2] -= BACK; if(c.dy < 0) b[3] += BACK; return [...b, 0, H]; });
+// 門的那一塊：門關著的時候在正面外側，打開後貼在兩邊，所以左右各多佔 12 公分、正面多佔 18 公分。門開或關都算有門，開關的時候才不會把人夾住
+self.crateDoors = () => CRATES.map(({x, y, dx, dy}) => { const W = CRATE.W + .12, a = .6, b = CRATE.L + .18, X = [dx*a, dx*b], Y = [dy*a, dy*b]; return dx ? [x + Math.min(...X), x + Math.max(...X), y - W, y + W, 0, 2.2] : [x - W, x + W, y + Math.min(...Y), y + Math.max(...Y), 0, 2.2]; });
 /* A：SEAT 五位嫌犯站的地方 [x, y, 面向]、nav() 找路、sight(ax, ay, bx, by) 中間有沒有牆。env.eyes(G) 每個角色現在在哪裡 [{k, x, y, z, yaw}] */
 self.DOCK_SEAT = [[-23.2, -24.6, 3.142], [34, -11.6, -1.571], [-16.4, 17.6, -.5], [31.2, 5.4, 0], [-37.2, 17.4, .8]];   // 五位嫌犯站的地方 [x, y, 面向]
 self.makeStuff = A => {
