@@ -19,7 +19,7 @@ function enter(){ const s = A.solo(), bt = {}; G = s.live; const seen = () => Ob
 
 /* ---------- 人在哪裡 ---------- */
 const npc = q => { const p = q[0] === 's' ? V.people[+q[1]] : V.passers[+q[1]]; return p ? {k:q, x:p.x, y:p.y, z:0} : null; }, posOf = k => { if(k[1]) return npc(k); if(k === role()) return {k, x:me.x, y:me.y, z:me.z, yaw:me.yaw, h:1}; const w = A.crew()[k]; return w ? {k, x:w.x, y:w.y, z:w.z, yaw:w.yaw} : null; };
-const faceOf = q => { if(q[1]){ const p = q[0] === 's' ? V.people[+q[1]] : V.passers[+q[1]]; return [Math.sin(p.f), -Math.cos(p.f)]; } const y = posOf(q)?.yaw || 0; return [-Math.sin(y), Math.cos(y)]; }, tall = q => q[1] ? 1.62 : {t:1.62, i:1.7, c:1.5}[q];
+const faceOf = q => { if(q[1]){ const p = q[0] === 's' ? V.people[+q[1]] : V.passers[+q[1]]; return [Math.sin(p.f), -Math.cos(p.f)]; } const y = posOf(q)?.yaw || 0; return [-Math.sin(y), Math.cos(y)]; }, tall = q => q[1] ? ((q[0] === 's' ? V.people : V.passers)[+q[1]]?.high || 1.66) - .04 : {t:1.62, i:1.7, c:1.5}[q];
 const near3 = (x, y, z, d = 15) => { const a = x - me.x, b = y - me.y, r = Math.hypot(a, b, (z - me.z)*3); return r > d || !A.walking() ? null : {vol:1/(1 + r/4), pan:Math.max(-.8, Math.min(.8, (a*Math.cos(me.yaw) + b*Math.sin(me.yaw))/Math.max(r, 1.5)))}; };
 const V = self.makeLively({...W3, SPOTS, TRAV, SOLID, me, LIVE, coarse, sight, nav:navOf, who:role, on:event, fall:(q, g) => W.fall(q, g)});
 const W = self.makeGadgets({...W3, me, get role(){ return role(); }, posOf, faceOf, G:() => G, now, LOUD:ITEMS.LOUD, landed:() => {}});

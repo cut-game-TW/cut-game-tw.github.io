@@ -16,8 +16,8 @@ function makeYard(W, J, moverScene, img){
     return g; }
   /* 自己畫的小東西：沒有烤光影，所以照面的方向直接上深淺，才會和旁邊的東西一樣有立體感 */
   const SUN = new T.Vector3(.35, .85, -.4).normalize(), tint = {};
-  function paint(g, k = 1){ g.computeVertexNormals(); const N = g.attributes.normal, C = new Float32Array(N.count*3), v = new T.Vector3(); for(let i = 0; i < N.count; i++){ const s = (.42 + .4*Math.max(0, v.fromBufferAttribute(N, i).dot(SUN)) + .12*Math.max(0, v.y))*k; C.fill(s, i*3, i*3 + 3); } g.setAttribute('color', new T.BufferAttribute(C, 3)); return g; }
-  const ink = c => tint[c] || (tint[c] = new T.MeshBasicMaterial({color:col(c), vertexColors:true})), solid = (g, c, k) => new T.Mesh(paint(g, k), ink(c));
+  function paint(g, k = 1){ g.computeVertexNormals(); const N = g.attributes.normal, C = new Float32Array(N.count*3), v = new T.Vector3(); for(let i = 0; i < N.count; i++){ const s = Film.on ? Math.min(1.25, .82*k) : (.42 + .4*Math.max(0, v.fromBufferAttribute(N, i).dot(SUN)) + .12*Math.max(0, v.y))*k; C.fill(s, i*3, i*3 + 3); } g.setAttribute('color', new T.BufferAttribute(C, 3)); return g; }
+  const ink = c => tint[c] || (tint[c] = Film.on ? Film.paint(c, col(c)) : new T.MeshBasicMaterial({color:col(c), vertexColors:true})), solid = (g, c, k) => new T.Mesh(paint(g, k), ink(c));
   function block(w, d, h, c, r = .02, k = 1){ const s = new T.Shape(), a = w/2 - r, b = h - r*2, e = Math.min(r, .06); s.moveTo(-a + e, 0); s.lineTo(a - e, 0); s.quadraticCurveTo(a, 0, a, e); s.lineTo(a, b - e); s.quadraticCurveTo(a, b, a - e, b); s.lineTo(-a + e, b); s.quadraticCurveTo(-a, b, -a, b - e); s.lineTo(-a, e); s.quadraticCurveTo(-a, 0, -a + e, 0); const g = new T.ExtrudeGeometry(s, {depth:d - r*2, bevelSize:r, bevelThickness:r, bevelSegments:2, curveSegments:4}); g.translate(0, r, -d/2 + r); return solid(g, c, k); }   // 底在 z = 0，中心在 x、y
   const softT = W.tex(128, 128, (x, w) => { const g = x.createImageData(w, w); for(let j = 0; j < w; j++) for(let i = 0; i < w; i++){ const u = Math.max(0, Math.abs(i - 63.5) - 34)/29, v = Math.max(0, Math.abs(j - 63.5) - 34)/29, d = Math.max(0, 1 - Math.hypot(u, v)); g.data[(j*w + i)*4 + 3] = 255*d*d*(3 - 2*d); } x.putImageData(g, 0, 0); });
   const soft = (w, d, o) => { const m = new T.Mesh(new T.PlaneGeometry(w, d), new T.MeshBasicMaterial({map:softT, transparent:true, opacity:o, depthWrite:false, color:0})); m.rotation.x = -Math.PI/2; return m; };   // 小東西腳下的影子
@@ -46,10 +46,14 @@ function makeYard(W, J, moverScene, img){
   const smooth = t => { t = Math.max(0, Math.min(1, t)); return t*t*(3 - 2*t); }, mix = (a, b, t) => a + (b - a)*t;
   function pose(x, y, h, r){ gantry.position.x = x - PARK.x; cart.position.z = -(y - PARK.y); place(hang, x, y, h, r); place(turn, x, y, 0, r); for(const c of ropes) c.scale.y = 11.26 - h - 2.74; }
 
+  /* 三個空位旁邊的牆上有小燈，米白貨櫃停進去剛好會撞到：放下去的時候燈先收起來，搬走再出現 */
+  const wall = [['p1', 7.5, 1.12, 2.2], ['p1', 10, -1.2, 2.65], ['p2', 3.6, -5, 2.2], ['p3', -2.5, 8.6, 2.2]].map(([n, a, b, c]) => { const g = take([...root('props'), ...root('glow')], (x, y, z) => Math.abs(x - a) < .32 && Math.abs(y - b) < .32 && Math.abs(z - c) < .25), dots = []; scene.traverse(o => { if(o.isPoints){ const P = o.geometry.attributes.position; for(let i = 0; i < P.count; i++) if(Math.abs(P.getX(i) - a) < .4 && Math.abs(-P.getZ(i) - b) < .4 && Math.abs(P.getY(i) - c) < .35) dots.push([P, i, P.getY(i)]); } }); return {n, g, dots}; });
+  function lamps(busy){ for(const {n, g, dots} of wall){ const on = !busy(n); if(g.visible === on) continue; g.visible = on; for(const [P, i, h] of dots){ P.setY(i, on ? h : -80); P.needsUpdate = true; } } }
+
   /* ---------- 狀態：S[i] = 吊i 現在在哪裡（hook 或位置名）---------- */
   let S = [...HOME], run = null, solids = [];
   function sync(){ const A = W.solids(); for(const s of solids){ const i = A.indexOf(s); if(i >= 0) A.splice(i, 1); } solids = S.filter(p => p !== 'hook').map(p => { const [x, y, v] = SLOT[p]; return v ? [x - 1.22, x + 1.22, y - 2.45, y + 2.45, 0, 2.55] : [x - 2.45, x + 2.45, y - 1.22, y + 1.22, 0, 2.55]; }); A.push(...solids); }
-  function rest(){ const held = S.indexOf('hook'), r = held === 3 ? Math.PI/2 : 0; pose(PARK.x, PARK.y, PARK.h, r); const want = Object.fromEntries(NAMES.map(n => [n, S.includes(n) ? 1 : 0])); movers.forEach((m, i) => { const p = S[i]; if(p === 'hook'){ place(m.g, PARK.x, PARK.y, PARK.h, r); light(m, m.v ? 'hookv' : 'hook', 'hook', 0); } else { const [x, y, v] = SLOT[p]; place(m.g, x, y, 0, v ? Math.PI/2 : 0); light(m, p, p, 0); } }); dim(want); }
+  function rest(){ const held = S.indexOf('hook'), r = held === 3 ? Math.PI/2 : 0; pose(PARK.x, PARK.y, PARK.h, r); const want = Object.fromEntries(NAMES.map(n => [n, S.includes(n) ? 1 : 0])); movers.forEach((m, i) => { const p = S[i]; if(p === 'hook'){ place(m.g, PARK.x, PARK.y, PARK.h, r); light(m, m.v ? 'hookv' : 'hook', 'hook', 0); } else { const [x, y, v] = SLOT[p]; place(m.g, x, y, 0, v ? Math.PI/2 : 0); light(m, p, p, 0); } }); dim(want); lamps(n => S.includes(n)); }
   function set(s){ S = [...s]; run = null; motor(false); shut(true); sync(); rest(); W.changed(); }
   /* 動一步：吊起 (i, 'hook') 或放下 (i, 位置) */
   function act(i, p, done){ const from = S[i], slot = p === 'hook' ? from : p; run = {i, slot, lift:p === 'hook', t:0, done}; S[i] = p; motor(true); shut(true); sync(); W.changed(); }
@@ -58,7 +62,7 @@ function makeYard(W, J, moverScene, img){
   function step(dt){ for(const d of Object.values(doors)) swing(d, dt); if(!run) return; const t0 = run.t; run.t += dt; if(t0 < 1.9 && run.t >= 1.9){ motor(false); SFX.play(run.lift ? 'dock_lift' : 'dock_drop'); } if(t0 < 4.1 && run.t >= 4.1) motor(true); frame(); if(run.t >= DUR){ const f = run.done; run = null; motor(false); rest(); if(f) f(); } }
   /* 照 run 畫出搬到一半的樣子：只看狀態，不管之前播到哪裡 */
   function frame(){ const {i, slot, lift, t} = run, m = movers[i], [sx, sy, v] = SLOT[slot], R = v ? Math.PI/2 : 0, go = smooth(t/1.9), back = smooth((t - 4.1)/1.9), k = go*(1 - back), h = PARK.h*(1 - smooth((t - 1.9)/1.1)*(1 - smooth((t - 3)/1.1))), r = lift ? R*go : R*(1 - back), x = mix(PARK.x, sx, k), y = mix(PARK.y, sy, k);
-    pose(x, y, h, r); const carry = lift ? t >= 3 : t < 3, near = carry ? (k > .999 ? Math.max(0, 1 - h/2.6) : 0) : 1; if(carry) place(m.g, x, y, h, R); else place(m.g, sx, sy, 0, R); light(m, m.v ? 'hookv' : 'hook', slot, near); dim(Object.fromEntries(NAMES.map(n => [n, n === slot ? near : S.includes(n) ? 1 : 0]))); }
+    pose(x, y, h, r); const carry = lift ? t >= 3 : t < 3, near = carry ? (k > .999 ? Math.max(0, 1 - h/2.6) : 0) : 1; if(carry) place(m.g, x, y, h, R); else place(m.g, sx, sy, 0, R); light(m, m.v ? 'hookv' : 'hook', slot, near); dim(Object.fromEntries(NAMES.map(n => [n, n === slot ? near : S.includes(n) ? 1 : 0]))); lamps(n => n === slot ? !carry || k > .5 && h < 2.9 : S.includes(n)); }
   /* 多人版用：dump 拿到現在的狀態，load 從任何一個狀態直接畫出來 */
   const dump = () => ({S:[...S], run:run && {i:run.i, slot:run.slot, lift:run.lift, t:run.t}}), load = o => { S = [...o.S]; run = o.run ? {...o.run} : null; if(!run) motor(false); sync(); run ? frame() : rest(); W.changed(); };
 
