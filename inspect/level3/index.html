@@ -114,7 +114,12 @@ body:has(#roles:not([hidden])) #zone{top:12px}body:has(#pop:not([hidden])) #say{
 @media(pointer:coarse) and (orientation:portrait){.mp:has(>#pop:not([hidden])>.bk:not([hidden]))>:is(#radio,#game){top:auto!important;bottom:20px}}
 /* 隊友要抓人、指認內鬼、結算：就算開著暫停選單也要看得到，不然來不及回答 */
 .mp>#pop:not([hidden]):has(>#mpBox:is(.mp-vote,.mp-acc,.mp-end):not([hidden])){z-index:6}
+/* 手機看手冊時，隊友的消息放到下面那一排，不蓋住上面的分頁和標題 */
+@media(max-height:480px) and (min-width:700px){.mp:has(>#pop:not([hidden])>.bk:not([hidden]))>#say:not(#_){top:auto!important;bottom:7px;left:calc(50% + 46px);transform:none;max-width:calc(50% - 202px);padding:3px 8px;border-radius:12px;font-size:12px;line-height:1.3;text-align:left}.mp:has(>#pop:not([hidden])>.bk:not([hidden])) #left{padding:4px 8px;font-size:14px}}
+@media(max-width:560px) and (orientation:portrait){.mp:has(>#pop:not([hidden])>.bk:not([hidden]))>#say:not(#_){top:auto!important;bottom:9px;left:138px;right:92px;transform:none;width:auto;max-width:none;padding:4px 9px;border-radius:12px;font-size:12px;line-height:1.2;text-align:left;max-height:67px;overflow:hidden;box-sizing:border-box}.mp:has(>#pop:not([hidden])>.bk:not([hidden]))>#say:not(#_):not([hidden]){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4}.mp:has(>#pop:not([hidden])>.bk:not([hidden]))>#game>button{display:none}.mp:has(>#pop:not([hidden])>.bk:not([hidden])) #left{padding:7px 8px;font-size:14px}}
 .mp:has(>#pop:not([hidden])>.bk:not([hidden]))>#game{visibility:hidden;z-index:5;pointer-events:none;top:2px}
+/* 多人版沒有換角色那一排，任務卡往上移，不會被手機橫拿時左邊的隊友名字蓋住 */
+.mp #goal{top:62px}@media(max-width:520px){.mp #goal{top:114px}}
 .boxbar{position:fixed;z-index:3;left:50%;bottom:9%;transform:translateX(-50%);display:grid;gap:8px;justify-items:center;width:min(380px,calc(100% - 32px));background:var(--paper);border-radius:18px;padding:12px 18px;text-align:center;pointer-events:none}.boxbar b{font-size:20px}.boxbar span{font-weight:900}.boxm{width:100%;height:16px;border-radius:99px;background:#d9ccab;overflow:hidden}.boxm i{display:block;height:100%;border-radius:99px;background:#c8371f;transition:width .12s linear}
 @media(pointer:coarse) and (max-width:699px){.boxbar{bottom:246px}.boxbar:not([hidden])+}@media(pointer:coarse) and (max-height:480px){.boxbar{bottom:12px;padding:8px 14px;gap:5px}.boxbar b{font-size:16px}}
 .kit{position:fixed;z-index:3;right:20px;bottom:20px;display:flex;gap:12px;align-items:flex-end;pointer-events:none}.kit[hidden],.kit button[hidden]{display:none}

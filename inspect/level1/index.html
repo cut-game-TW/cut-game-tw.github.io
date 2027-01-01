@@ -162,6 +162,8 @@ label{display:grid;gap:2px;font-weight:900}label input{width:100%;height:28px;ac
 @media(max-height:480px){.bk .bk-c .man{grid-template-columns:14px 1fr auto;min-height:0;padding:1px 10px 2px 8px;gap:0 8px;font-size:13px;line-height:1.25}.bk-c .man i{width:13px;height:17px}.bk .bk-c .man span{grid-column:3}.bk-c .man .at{font-size:12px}.bk-c .man+.man{margin-top:-7px}}
 /* 手機橫放：塞人的時候訊息放最上面中間，不蓋住箱子裡的人 */
 @media(max-height:480px) and (min-width:700px){.touchy.boxing #say{top:9px!important;max-width:calc(100% - 440px);padding:4px 14px;font-size:15px}}
+/* 手機直拿看手冊：消息放到下面那一排，不蓋住上面的分頁 */
+@media(max-width:560px) and (orientation:portrait){.mp:has(>#pop:not([hidden])>.bk:not([hidden]))>#say:not(#_){top:auto!important;bottom:9px;left:138px;right:92px;transform:none;width:auto;max-width:none;padding:4px 9px;border-radius:12px;font-size:12px;line-height:1.2;text-align:left;max-height:67px;overflow:hidden;box-sizing:border-box}.mp:has(>#pop:not([hidden])>.bk:not([hidden]))>#say:not(#_):not([hidden]){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4}}
 /* ---------- 手機和平板：隊友說的話 ----------
    畫面中間到下面是人（對準的、抓在手上的、被漁網蓋住的），所以長訊息一律放在任務卡下面，不放中間。
    --gb 任務卡的下緣、--hb 訊息的下緣、--tb 訊息和提示的下緣，由 talk.js 量 */

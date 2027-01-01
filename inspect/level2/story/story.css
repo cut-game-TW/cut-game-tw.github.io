@@ -1,5 +1,5 @@
 /* 劇情漫畫。原始檔在 story/player/ */
-#story{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:rgba(12,22,28,.86);outline:0}
+#story{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:#0c161c;outline:0}
 #story.fin{background:#0c161c}/* 破關後：結算在下面，先不要透出來 */
 #story .st-view{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;cursor:pointer;display:flex;scrollbar-width:thin;scrollbar-color:#fff6 transparent}
 #story img{display:block;height:auto;flex:none;margin:auto;border-radius:6px;box-shadow:0 10px 34px rgba(0,0,0,.45)}
